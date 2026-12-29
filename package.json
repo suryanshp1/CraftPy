@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "audit": "node scripts/audit-courses.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name craftpy"
   },
   "dependencies": {
     "@types/katex": "^0.16.8",
