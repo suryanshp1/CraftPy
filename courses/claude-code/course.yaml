@@ -1,0 +1,68 @@
+slug: claude-code
+title: Build your own Claude Code
+short_name: Claude Code
+tagline: Build an autonomous AI coding agent from scratch with tool calling, reusable skills, subagents, and live LSP code intelligence.
+difficulty: medium
+status: beta
+category: ai
+estimated_hours: 10
+order: 11
+description: |
+  Modern coding agents like Claude Code feel magical until you realize the core is a remarkably
+  small loop: send messages and tool schemas to a language model, execute whatever tool calls it
+  asks for, append the results back to the conversation, and repeat until it returns a final
+  answer.
+
+  In this project you build that entire agent in pure Python using only the standard library —
+  no LangChain, no OpenAI SDK, no third-party packages. You start with a single HTTP call to an
+  OpenAI-compatible Chat Completions endpoint, add `Read`, `Write`, and `Bash` tools, wire up
+  a complete `SKILL.md` system (with arguments, stacking, bundled scripts, model-selected
+  skills, and forked subagents), and connect a real JSON-RPC 2.0 Language Server Protocol (LSP)
+  client so the agent can navigate definitions, find callers, stay in sync with edits, and
+  repair broken code from compiler diagnostics.
+
+  Every test runs 100% offline against a local scripted mock LLM server and a lightweight
+  stdlib LSP server — no API key or paid tokens required. When you finish, swap
+  `OPENAI_BASE_URL` and `OPENAI_API_KEY` to drive OpenRouter, OpenAI, or a local Ollama model.
+skills:
+  - Calling an OpenAI-compatible Chat Completions API with `urllib.request`
+  - Designing JSON Schema tool definitions and executing model tool calls
+  - Running a multi-turn agent loop until a final assistant response
+  - Implementing safe `Read`, `Write`, and `Bash` tools
+  - Progressive disclosure of reusable `SKILL.md` workflows with frontmatter
+  - Argument substitution, skill stacking, and bundled script execution
+  - Isolating delegated work inside forked subagent conversations
+  - Speaking JSON-RPC 2.0 over stdio to an LSP server with `Content-Length` framing
+  - Synchronizing edits (`didOpen`/`didChange`) and repairing code from `publishDiagnostics`
+prerequisites:
+  - Python basics — functions, dicts, classes, threads, JSON
+  - Familiarity with HTTP requests, environment variables, and subprocesses
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as `python -m app.main -p "<prompt>"` with optional `--skills-dir <dir>`
+  and `--lsp-cmd <cmd>` flags. It talks to `OPENAI_BASE_URL` (default
+  `https://openrouter.ai/api/v1`) using `OPENAI_API_KEY` and `MODEL` (default
+  `anthropic/claude-haiku-4.5`).
+real_world: |
+  Claude Code, Codex CLI, Cursor Agent, and OpenCode all share the architecture you build
+  here: a thin tool-execution loop around a stateless LLM API, progressive skill discovery so
+  prompts stay lean, isolated subagents to protect the main context window, and language-server
+  feedback so edits are grounded in real static analysis instead of guesses. Production agents
+  layer on streaming SSE output, permission prompts, sandboxing, context compaction, prompt
+  caching, MCP servers, and git worktree isolation.
+extensions:
+  - slug: skills
+    title: Skills
+    description: Load reusable SKILL.md workflows, invoke them with arguments, run bundled scripts, and delegate to subagents.
+  - slug: lsp
+    title: Language Server Protocol
+    description: Wire a real code-intelligence tool to find definitions, callers, and repair edits using diagnostics.
+resources:
+  - title: OpenAI Chat Completions API — Tool Calling
+    url: https://platform.openai.com/docs/guides/function-calling
+  - title: Anthropic — Agent Skills Overview
+    url: https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview
+  - title: Language Server Protocol 3.17 Specification
+    url: https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/
+  - title: Python docs — urllib.request
+    url: https://docs.python.org/3/library/urllib.request.html

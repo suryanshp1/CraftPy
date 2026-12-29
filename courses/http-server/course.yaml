@@ -1,0 +1,54 @@
+slug: http-server
+title: Build your own HTTP server
+short_name: HTTP Server
+tagline: Turn raw TCP bytes into a working web server that real browsers and curl can talk to.
+difficulty: easy
+status: live
+category: networking
+estimated_hours: 6
+order: 1
+description: |
+  HTTP is the protocol behind every web page and almost every API. In this project you start
+  from an empty Python file and an open TCP socket, and finish with a multi-client HTTP/1.1
+  server that serves files, accepts uploads, compresses responses with gzip and keeps
+  connections alive.
+
+  You will not use `http.server`, Flask or any other web library. You will read the bytes a
+  client sends, parse them yourself and write back responses byte by byte. That is how you
+  really learn what a "request" and a "response" are.
+skills:
+  - Opening a TCP server socket and accepting connections
+  - Reading the HTTP/1.1 request line, headers and body
+  - Writing valid responses with status lines, headers and bodies
+  - Handling many clients at once with threads
+  - Serving and saving files safely
+  - Content negotiation and gzip compression
+  - Persistent (keep-alive) connections
+prerequisites:
+  - Python basics — functions, strings, bytes vs str, dictionaries
+  - Comfortable running commands in a terminal
+  - curl installed (it ships with macOS, Linux and Windows 10+)
+program: |
+  Your program runs as `python -m app.main` and listens on port **4221**. Later stages pass
+  `--directory <path>`.
+real_world: |
+  Production servers such as nginx, Gunicorn and Uvicorn do the same job you will do here,
+  with a lot more care around edge cases: request size limits, timeouts, TLS, HTTP/2 framing
+  and event loops instead of one thread per client. After this project their configuration
+  options will make sense, because you will know which part of the request each one touches.
+extensions:
+  - slug: http-compression
+    title: HTTP Compression
+    description: Negotiate `Accept-Encoding` with the client and gzip your response bodies.
+  - slug: http-persistent-connections
+    title: Persistent Connections
+    description: Serve many requests over one TCP connection and close it only when asked.
+resources:
+  - title: RFC 9112 — HTTP/1.1 message syntax
+    url: https://www.rfc-editor.org/rfc/rfc9112
+  - title: MDN — An overview of HTTP
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview
+  - title: Python docs — socket
+    url: https://docs.python.org/3/library/socket.html
+  - title: Python docs — gzip
+    url: https://docs.python.org/3/library/gzip.html

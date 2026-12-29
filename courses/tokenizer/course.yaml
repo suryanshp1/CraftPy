@@ -1,0 +1,52 @@
+slug: tokenizer
+title: Build your own Tokenizer
+short_name: Tokenizer
+tagline: Turn raw UTF-8 text into token IDs by building Byte-Pair Encoding (BPE) from scratch and matching GPT-2.
+difficulty: medium
+status: early_access
+category: ai
+estimated_hours: 6
+order: 14
+description: |
+  Large language models do not read letters or words — they read sequences of integer token IDs.
+  In this project you start from an empty Python file and build a working Byte-Pair Encoding
+  (BPE) tokenizer from first principles: encoding UTF-8 bytes, counting and merging frequent
+  pairs, training a vocabulary from text, encoding and decoding round-trips, splitting text with
+  GPT-2's pre-tokenization pattern, and running the exact byte-level BPE algorithm used by GPT-2.
+
+  You will use only the Python standard library — no `tiktoken`, no `transformers`, no `regex`.
+  Every piece of the algorithm will be your own code, tested on real UTF-8 text, emojis,
+  punctuation, contractions, and GPT-2-formatted vocabulary and merge files.
+skills:
+  - Converting Unicode text into raw UTF-8 byte sequences
+  - Counting adjacent pairs with deterministic tie-breaking
+  - Performing left-to-right non-overlapping BPE merges
+  - Training a BPE merge table up to a target vocabulary size
+  - Encoding text by applying learned merges in priority order
+  - Decoding token IDs back to exact UTF-8 strings safely
+  - Pre-tokenizing text with a GPT-2-style regex (stdlib `re`)
+  - Implementing GPT-2's `bytes_to_unicode()` mapping and `vocab.bpe` format
+prerequisites:
+  - Python basics — lists, tuples, dictionaries, loops, functions
+  - Basic familiarity with JSON and reading files
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as `python -m app.main <command> ...` with one subcommand per stage:
+  `bytes`, `top-pair`, `merge`, `train`, `encode`, `decode`, `split`, and `gpt2-encode`.
+real_world: |
+  GPT-2, GPT-3, GPT-4 (`cl100k_base` / `o200k_base`), Llama, and Claude all use variants of the
+  exact algorithm you build here. Production tokenizers like `tiktoken` and Hugging Face
+  `tokenizers` rewrite the inner loop in Rust for speed, add the third-party `regex` crate for
+  full Unicode property classes (`\p{L}`, `\p{N}`), and ship large precomputed files such as
+  GPT-2's `encoder.json` (50,257 tokens) and `vocab.bpe` (50,000 merges) — plus special tokens
+  like `<|endoftext|>`.
+extensions: []
+resources:
+  - title: Sennrich et al. (2016) — Neural Machine Translation of Rare Words with Subword Units
+    url: https://arxiv.org/abs/1508.07909
+  - title: Radford et al. (2019) — Language Models are Unsupervised Multitask Learners (GPT-2)
+    url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+  - title: OpenAI tiktoken repository
+    url: https://github.com/openai/tiktoken
+  - title: Python docs — Unicode HOWTO
+    url: https://docs.python.org/3/howto/unicode.html

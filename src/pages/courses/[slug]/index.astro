@@ -1,0 +1,486 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CourseIcon from '../../../components/CourseIcon.astro';
+import {
+  CATEGORY_LABELS,
+  COURSE_LABS,
+  DIFFICULTY_LABELS,
+  LEARNING_PATHS,
+  STATUS_LABELS,
+  getAllCourses,
+  type CourseMeta,
+  type StageMeta,
+} from '../../../lib/catalog';
+
+export function getStaticPaths() {
+  return getAllCourses().map((course) => ({
+    params: { slug: course.slug },
+    props: { course },
+  }));
+}
+
+interface Props {
+  course: CourseMeta;
+}
+
+const { course } = Astro.props;
+
+const groups: { slug: string; title: string; description: string; stages: StageMeta[] }[] = [
+  {
+    slug: 'base',
+    title: 'Core stages',
+    description: 'Complete these in order to finish the main project.',
+    stages: course.stages.filter((s) => s.extension === 'base'),
+  },
+  ...course.extensions.map((ext) => ({
+    slug: ext.slug,
+    title: ext.title,
+    description: ext.description,
+    stages: course.stages.filter((s) => s.extension === ext.slug),
+  })),
+].filter((g) => g.stages.length > 0);
+
+const firstStage = course.stages[0];
+const courseLab = COURSE_LABS[course.slug];
+const parentPath = LEARNING_PATHS.find((p) => p.courses.some((c) => c.slug === course.slug));
+const checkCount = course.stages.filter((s) => !!s.check).length;
+const isMarathon = course.stages.length > 25;
+---
+
+<Base title={`${course.title} — CraftPy`}>
+  <section class="band band-mint ov-head">
+    <div class="container ov-grid">
+      <div class="ov-copy">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/catalog">Catalog</a>
+          <span aria-hidden="true">/</span>
+          <span>{course.short_name}</span>
+        </nav>
+
+        <div class="ov-chips">
+          <span class="chip chip-mint">{CATEGORY_LABELS[course.category]}</span>
+          <span class="chip chip-outline">{DIFFICULTY_LABELS[course.difficulty]}</span>
+          {course.status !== 'live' && (
+            <span class="chip chip-dark">{STATUS_LABELS[course.status]}</span>
+          )}
+        </div>
+
+        <div class="ov-title-row">
+          <CourseIcon slug={course.slug} size="lg" />
+          <h1>{course.title}</h1>
+        </div>
+        <p class="lead ov-tagline">{course.tagline}</p>
+
+        <div class="ov-meta">
+          <span><strong>{course.stages.length}</strong> stages</span>
+          <span aria-hidden="true">·</span>
+          <span>~<strong>{course.estimated_hours} hours</strong></span>
+          <span aria-hidden="true">·</span>
+          <span><strong>{checkCount}</strong> concept checks</span>
+          <span aria-hidden="true">·</span>
+          <span>Python 3.10+</span>
+        </div>
+
+        <div class="ov-cta">
+          <a href={`/starters/${course.slug}.zip`} class="btn btn-green" download>
+            Download Starter ZIP
+          </a>
+          {firstStage && (
+            <a
+              id="start-btn"
+              href={`/courses/${course.slug}/stages/${firstStage.slug}`}
+              class="btn btn-primary"
+            >
+              Start Stage 1
+            </a>
+          )}
+        </div>
+
+        <div class="ov-progress" id="ov-progress" hidden>
+          <div class="ovp-row">
+            <span id="ovp-text">0 / {course.stages.length} stages completed</span>
+            <span id="ovp-pct">0%</span>
+          </div>
+          <div class="ovp-track"><div class="ovp-fill" id="ovp-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Quickstart card -->
+      <div class="feature-card ov-start-card">
+        <h3>Run locally in your IDE</h3>
+        <ol class="qs-steps">
+          <li>
+            <strong>Unzip &amp; open</strong>
+            <div class="cmd-box">
+              <code>cd byo-{course.slug}-python</code>
+              <button type="button" class="copy-inline" data-copy={`cd byo-${course.slug}-python`}>Copy</button>
+            </div>
+          </li>
+          <li>
+            <strong>Create venv &amp; install pytest</strong>
+            <div class="cmd-box">
+              <code>python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt</code>
+              <button type="button" class="copy-inline" data-copy="python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt">Copy</button>
+            </div>
+          </li>
+          <li>
+            <strong>Edit <code>app/main.py</code> &amp; run tests</strong>
+            <div class="cmd-box">
+              <code>python tester.py</code>
+              <button type="button" class="copy-inline" data-copy="python tester.py">Copy</button>
+            </div>
+          </li>
+        </ol>
+        <p class="qs-foot">
+          On Windows PowerShell? Activate with <code>.venv\Scripts\Activate.ps1</code>.
+          <a href="/setup">Full setup guide →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About + Roadmap -->
+  <section class="band band-white band-compact">
+    <div class="container body-grid">
+      <div class="roadmap-col">
+        <div class="prose about-prose" set:html={course.descriptionHtml} />
+
+        {course.programHtml && (
+          <div class="program-box">
+            <h3>How your program is tested</h3>
+            <div class="prose" set:html={course.programHtml} />
+          </div>
+        )}
+
+        {isMarathon && (
+          <div class="pace-callout">
+            <strong>Recommended first pass: Core stages ({course.baseStageCount})</strong>
+            <p>
+              This course has {course.stages.length} stages across {course.extensions.length} extensions.
+              Finish the <strong>Core ({course.baseStageCount} stages)</strong> first to build the working engine,
+              then pick the extensions you are most curious about instead of grinding linearly.
+            </p>
+          </div>
+        )}
+
+        {course.slug === 'docker' && (
+          <div class="pace-callout pace-callout-warn">
+            <strong>Platform note: Linux namespaces vs. macOS / Windows</strong>
+            <p>
+              Full kernel isolation (<code>chroot</code> / PID namespaces) requires Linux with root privileges.
+              On macOS and Windows, the test suite runs a cross-platform isolated <code>rootfs</code> copy fallback
+              plus an offline Registry v2 HTTP server so all 6 stages still pass locally.
+            </p>
+          </div>
+        )}
+
+        <h2 class="road-h2">Stage roadmap ({course.stages.length})</h2>
+        <div class="groups-wrap">
+          {groups.map((group) => (
+            <div class="stage-group">
+              <div class="sg-head">
+                <div>
+                  <h3>{group.title}</h3>
+                  {group.description && <p class="sg-desc">{group.description}</p>}
+                </div>
+                <span class="chip chip-outline">{group.stages.length} stages</span>
+              </div>
+              <ol class="stage-list">
+                {group.stages.map((s) => (
+                  <li class="stage-row" data-stage-id={s.id}>
+                    <a href={`/courses/${course.slug}/stages/${s.slug}`} class="stage-link">
+                      <span class="st-check" aria-hidden="true"></span>
+                      <span class="st-num">Stage {s.order}</span>
+                      <span class="st-title">{s.title}</span>
+                      <span class="st-right">
+                        <span class="st-est">~{s.estimate}m</span>
+                        <span class="chip chip-outline st-diff">{DIFFICULTY_LABELS[s.difficulty]}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <aside class="info-col">
+        <div class="info-card">
+          <h4>What you will learn</h4>
+          <ul>
+            {course.skills.map((sk) => <li>{sk}</li>)}
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>Prerequisites</h4>
+          <ul>
+            {course.prerequisites.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+
+        {courseLab && (
+          <div class="info-card info-mint">
+            <h4>Interactive lab</h4>
+            <p class="info-prose">{courseLab.description}</p>
+            <a href={courseLab.href} class="btn btn-primary-sm" style="margin-top:12px;">Open {courseLab.label}</a>
+          </div>
+        )}
+
+        {parentPath && (
+          <div class="info-card">
+            <h4>Part of learning path</h4>
+            <p class="info-prose">{parentPath.title}</p>
+            <a href={`/paths#${parentPath.slug}`} class="res-link" style="display:inline-block;margin-top:8px;">View full path →</a>
+          </div>
+        )}
+
+        {course.realWorldHtml && (
+          <div class="info-card info-mint">
+            <h4>How it connects to real software</h4>
+            <div class="prose info-prose" set:html={course.realWorldHtml} />
+          </div>
+        )}
+
+        {course.resources.length > 0 && (
+          <div class="info-card">
+            <h4>References &amp; docs</h4>
+            <ul class="res-list">
+              {course.resources.map((r) => (
+                <li>
+                  <a href={r.url} target="_blank" rel="noreferrer">{r.title} ↗</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  <script
+    is:inline
+    define:vars={{
+      courseSlug: course.slug,
+      stagesMeta: course.stages.map((s) => ({ id: s.id, slug: s.slug, order: s.order, title: s.title })),
+    }}
+  >
+    function hydrateOverview() {
+      if (!window.CraftPy) return;
+      const state = window.CraftPy.load();
+      const doneMap = state.completed[courseSlug] || {};
+      const doneCount = Object.keys(doneMap).length;
+      const total = stagesMeta.length;
+
+      document.querySelectorAll('.stage-row[data-stage-id]').forEach((row) => {
+        const id = row.getAttribute('data-stage-id');
+        row.classList.toggle('is-done', Boolean(doneMap[id]));
+      });
+
+      const wrap = document.getElementById('ov-progress');
+      const startBtn = document.getElementById('start-btn');
+      if (doneCount > 0 && wrap) {
+        wrap.removeAttribute('hidden');
+        const pct = Math.round((doneCount / total) * 100);
+        document.getElementById('ovp-text').textContent = `${doneCount} / ${total} stages completed`;
+        document.getElementById('ovp-pct').textContent = `${pct}%`;
+        document.getElementById('ovp-fill').style.width = `${pct}%`;
+        const next = stagesMeta.find((s) => !doneMap[s.id]) || stagesMeta[0];
+        if (startBtn && next) {
+          startBtn.href = `/courses/${courseSlug}/stages/${next.slug}`;
+          startBtn.textContent = doneCount >= total ? 'Review Stage 1' : `Continue · Stage ${next.order}`;
+        }
+      } else {
+        if (wrap) wrap.setAttribute('hidden', '');
+        if (startBtn && stagesMeta[0]) {
+          startBtn.href = `/courses/${courseSlug}/stages/${stagesMeta[0].slug}`;
+          startBtn.textContent = 'Start Stage 1';
+        }
+      }
+    }
+    hydrateOverview();
+    window.addEventListener('craftpy:progress', hydrateOverview);
+  </script>
+</Base>
+
+<style>
+  .ov-head { padding: 48px 0 56px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+  .ov-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 44px;
+    align-items: start;
+  }
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .crumbs a:hover { color: var(--ink); text-decoration: underline; }
+  .ov-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ov-title-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .ov-title-row h1 { flex: 1; min-width: 240px; }
+  .ov-tagline { margin-top: 14px; max-width: 600px; }
+  .ov-meta {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14.5px;
+    color: #2c3530;
+  }
+  .ov-cta { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .ov-progress {
+    margin-top: 22px;
+    max-width: 440px;
+    background: var(--canvas);
+    border: 1px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px 15px;
+  }
+  .ovp-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+  .ovp-track { height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+  .ovp-fill { height: 100%; background: var(--primary); }
+
+  .ov-start-card h3 { font-size: 1.45rem; margin-bottom: 14px; }
+  .qs-steps {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 14.5px;
+  }
+  .qs-steps strong { display: block; margin-bottom: 6px; }
+  .qs-steps strong code {
+    font-family: var(--font-mono);
+    background: var(--surface-soft);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+  .qs-foot { margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .qs-foot code { font-family: var(--font-mono); background: var(--surface-soft); color: var(--ink); padding: 1px 5px; border-radius: 5px; }
+  .qs-foot a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--primary); text-decoration-thickness: 2px; }
+
+  .ov-grid > *,
+  .body-grid > * {
+    min-width: 0;
+  }
+  .body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 48px;
+    align-items: start;
+  }
+  .program-box {
+    margin-top: 28px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 18px 22px;
+  }
+  .program-box h3 { font-size: 1.25rem; margin-bottom: 6px; }
+  .pace-callout {
+    margin-top: 18px;
+    background: var(--canvas-mint);
+    border: 1px solid var(--ink);
+    border-left: 4px solid var(--ink);
+    border-radius: var(--r-md);
+    padding: 15px 18px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .pace-callout strong { display: block; margin-bottom: 4px; font-size: 15px; }
+  .pace-callout p { margin: 0; color: #1d2622; }
+  .pace-callout code { font-family: var(--font-mono); background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  .pace-callout-warn { background: #fff8e6; border-color: #9e7514; border-left-color: #9e7514; }
+  .road-h2 { margin: 40px 0 18px; }
+  .groups-wrap { display: flex; flex-direction: column; gap: 28px; }
+  .stage-group {
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--canvas);
+  }
+  .sg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--canvas-mint);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .sg-head h3 { font-size: 1.4rem; }
+  .sg-desc { font-size: 14px; color: #363f3b; margin-top: 3px; }
+  .stage-list { list-style: none; margin: 0; padding: 0; }
+  .stage-row + .stage-row { border-top: 1px solid var(--hairline); }
+  .stage-link {
+    display: grid;
+    grid-template-columns: 22px 74px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    transition: background 0.12s ease;
+  }
+  .stage-link:hover { background: var(--surface-soft); }
+  .st-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #b6c0ba;
+    background: var(--canvas);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-row.is-done .st-check {
+    background: var(--primary);
+    border-color: var(--ink);
+  }
+  .stage-row.is-done .st-check::after {
+    content: '✓';
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .st-num { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .st-title { font-weight: 600; font-size: 15.5px; color: var(--ink); }
+  .st-right { display: flex; align-items: center; gap: 10px; }
+  .st-est { font-size: 12.5px; color: var(--muted); }
+
+  .info-col { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 88px; }
+  .info-card {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 20px;
+  }
+  .info-mint { background: var(--canvas-mint); border-color: var(--ink); }
+  .info-card h4 { font-size: 1.15rem; margin-bottom: 10px; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 14.5px; display: flex; flex-direction: column; gap: 7px; color: #2b332f; }
+  .info-prose { font-size: 14.5px; line-height: 1.6; }
+  .res-list a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 1024px) {
+    .ov-grid { grid-template-columns: 1fr; }
+    .body-grid { grid-template-columns: 1fr; }
+    .info-col { position: static; }
+  }
+  @media (max-width: 640px) {
+    .stage-link { grid-template-columns: 22px 1fr auto; }
+    .st-num { display: none; }
+    .st-est { display: none; }
+  }
+</style>

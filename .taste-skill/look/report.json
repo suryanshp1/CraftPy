@@ -1,0 +1,575 @@
+{
+ "format": "taste-look/1",
+ "kind": "site",
+ "views": [
+  {
+   "height": 900,
+   "width": 1440,
+   "reduced": false,
+   "scroll": 3785,
+   "firstBytes": 70172,
+   "samples": 183,
+   "shape": {
+    "type": [
+     68,
+     700,
+     105,
+     -20
+    ],
+    "fill": [
+     0,
+     0,
+     0
+    ],
+    "menu": [
+     [
+      9,
+      2,
+      7,
+      4
+     ],
+     [
+      34,
+      2,
+      6,
+      4
+     ],
+     [
+      40,
+      2,
+      9,
+      4
+     ],
+     [
+      50,
+      2,
+      8,
+      4
+     ],
+     [
+      82,
+      2,
+      9,
+      4
+     ]
+    ],
+    "heading": [
+     9,
+     15,
+     43,
+     24
+    ],
+    "media": null,
+    "action": [
+     9,
+     57,
+     15,
+     5
+    ],
+    "rhythm": [
+     65,
+     18,
+     6,
+     110,
+     63,
+     54
+    ],
+    "tones": [
+     29,
+     28,
+     29,
+     31,
+     31,
+     30,
+     27,
+     26,
+     27,
+     18,
+     9,
+     23,
+     28,
+     27,
+     31,
+     30,
+     30,
+     31,
+     24,
+     24,
+     24,
+     23,
+     24,
+     24
+    ],
+    "accent": null
+   },
+   "controls": 45,
+   "findings": [
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "cut-text",
+     "where": "main:nth-of-type(1) > section:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(1)",
+     "what": "Check for clipped words or amounts."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    }
+   ],
+   "counts": {
+    "contrast": 6,
+    "cut-text": 1,
+    "headline": 1
+   },
+   "inspectMs": 1852,
+   "image": "desktop.jpg",
+   "frames": [
+    0,
+    631,
+    1262,
+    1893,
+    2523,
+    3154,
+    3785
+   ],
+   "elapsedMs": 2455
+  },
+  {
+   "height": 844,
+   "width": 390,
+   "reduced": false,
+   "scroll": 7145,
+   "firstBytes": 161132,
+   "samples": 179,
+   "shape": {
+    "type": [
+     34,
+     700,
+     105,
+     -20
+    ],
+    "fill": [
+     0,
+     0,
+     0
+    ],
+    "heading": [
+     4,
+     16,
+     92,
+     13
+    ],
+    "media": null,
+    "action": [
+     4,
+     55,
+     92,
+     5
+    ],
+    "rhythm": [
+     124,
+     45,
+     6,
+     274,
+     119,
+     100
+    ]
+   },
+   "controls": 43,
+   "findings": [
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    }
+   ],
+   "counts": {
+    "contrast": 6,
+    "headline": 1
+   },
+   "inspectMs": 177,
+   "image": "phone.jpg",
+   "frames": [
+    0,
+    1429,
+    2858,
+    4287,
+    5716,
+    7145
+   ],
+   "elapsedMs": 653
+  },
+  {
+   "height": 768,
+   "width": 1024,
+   "reduced": false,
+   "scroll": 4989,
+   "firstBytes": 161132,
+   "samples": 183,
+   "shape": {
+    "type": [
+     49,
+     700,
+     105,
+     -20
+    ],
+    "fill": [
+     0,
+     0,
+     0
+    ],
+    "menu": [
+     [
+      2,
+      2,
+      10,
+      5
+     ],
+     [
+      28,
+      2,
+      8,
+      5
+     ],
+     [
+      36,
+      2,
+      13,
+      5
+     ],
+     [
+      50,
+      2,
+      11,
+      5
+     ],
+     [
+      85,
+      2,
+      13,
+      5
+     ]
+    ],
+    "heading": [
+     2,
+     17,
+     95,
+     13
+    ],
+    "media": null,
+    "action": [
+     2,
+     52,
+     22,
+     6
+    ],
+    "rhythm": [
+     117,
+     28,
+     7,
+     160,
+     110,
+     94
+    ]
+   },
+   "controls": 45,
+   "findings": [
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    }
+   ],
+   "counts": {
+    "contrast": 6
+   },
+   "inspectMs": 175,
+   "image": "1024x768.jpg",
+   "elapsedMs": 201
+  },
+  {
+   "height": 1024,
+   "width": 768,
+   "reduced": false,
+   "scroll": 4584,
+   "firstBytes": 161132,
+   "samples": 179,
+   "shape": {
+    "type": [
+     37,
+     700,
+     105,
+     -20
+    ],
+    "fill": [
+     0,
+     0,
+     0
+    ],
+    "heading": [
+     3,
+     13,
+     94,
+     8
+    ],
+    "media": null,
+    "action": [
+     3,
+     37,
+     29,
+     4
+    ],
+    "rhythm": [
+     85,
+     21,
+     5,
+     126,
+     79,
+     64
+    ]
+   },
+   "controls": 43,
+   "findings": [
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    }
+   ],
+   "counts": {
+    "contrast": 6
+   },
+   "inspectMs": 156,
+   "image": "768x1024.jpg",
+   "elapsedMs": 185
+  },
+  {
+   "height": 806,
+   "width": 320,
+   "reduced": true,
+   "scroll": 8267,
+   "firstBytes": 161132,
+   "samples": 179,
+   "shape": {
+    "type": [
+     34,
+     700,
+     105,
+     -20
+    ],
+    "fill": [
+     0,
+     0,
+     0
+    ],
+    "heading": [
+     4,
+     17,
+     80,
+     18
+    ],
+    "media": null,
+    "action": [
+     4,
+     69,
+     80,
+     6
+    ],
+    "rhythm": [
+     150,
+     58,
+     7,
+     310,
+     137,
+     122
+    ]
+   },
+   "controls": 43,
+   "findings": [
+    {
+     "level": "fix",
+     "code": "overflow",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1) > code:nth-of-type(2)",
+     "what": "Document is 38px too wide. Fix the offending box before clipping the page."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "contrast",
+     "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+     "what": "Computed colors give 3.30:1 against the nearest solid surface. Inspect actual pixels, aim for 4.5:1."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)",
+     "what": "4 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "section:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "main:nth-of-type(1) > section:nth-of-type(9) > div:nth-of-type(1) > h2:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    }
+   ],
+   "counts": {
+    "overflow": 1,
+    "contrast": 6,
+    "headline": 5
+   },
+   "inspectMs": 138,
+   "image": "320x720.jpg",
+   "reflow": [
+    {
+     "standard": 16,
+     "root": 16,
+     "extra": 38,
+     "across": {
+      "where": "section 5, text near 4507px",
+      "y": 4507
+     }
+    },
+    {
+     "standard": 20,
+     "root": 16,
+     "extra": 38,
+     "across": {
+      "where": "section 5, text near 4507px",
+      "y": 4507
+     }
+    },
+    {
+     "standard": 32,
+     "root": 16,
+     "extra": 38,
+     "across": {
+      "where": "section 5, text near 4507px",
+      "y": 4507
+     }
+    }
+   ],
+   "elapsedMs": 346
+  }
+ ],
+ "readyMs": 394,
+ "sampledMs": 4235,
+ "elapsedMs": 4452,
+ "overview": "overview.jpg"
+}

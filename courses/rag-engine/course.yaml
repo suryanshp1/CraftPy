@@ -1,0 +1,60 @@
+slug: rag-engine
+title: Build your own RAG Engine
+short_name: RAG Engine
+tagline: Build a production retrieval-augmented generation pipeline in pure Python — chunking, BM25, TF-IDF vectors, metadata filtering, Reciprocal Rank Fusion, reranking, semantic caching and evals.
+difficulty: medium
+status: early_access
+category: ai
+estimated_hours: 11
+order: 19
+description: |
+  Retrieval-augmented generation (RAG) powers almost every serious enterprise LLM app, yet most
+  engineers only ever call a black-box SDK. In this project you build a complete, deterministic
+  RAG engine from scratch in pure Python — no LangChain, no vector database server, no OpenAI
+  key required.
+
+  Runs 100% offline in pure Python stdlib — zero API keys or external embeddings required; every
+  retrieval, fusion, reranking, caching, and evaluation stage is deterministic and inspectable.
+  You will build sliding-window and heading-aware Markdown chunkers, an Okapi BM25 inverted-index
+  search engine, a sparse TF-IDF cosine-similarity retriever, AND-semantics metadata pre-filtering,
+  Reciprocal Rank Fusion (RRF) hybrid search, a multi-signal deterministic reranker, a TTL-aware
+  semantic query cache simulator, and an offline evaluation harness with grounded citation markers.
+skills:
+  - Building sliding-window character chunkers with overlap validation
+  - Writing heading-aware and paragraph-aware Markdown chunkers with breadcrumb tracking
+  - Implementing Okapi BM25 scoring over an inverted index with non-negative IDF
+  - Building sparse L2-normalized TF-IDF vector search with cosine similarity
+  - Applying metadata pre-filters (AND semantics) before indexing and scoring
+  - Fusing lexical and vector rankings with Reciprocal Rank Fusion (RRF)
+  - Designing a deterministic reranker combining RRF, coverage, exact phrase, and proximity
+  - Simulating a TTL-aware semantic query cache with token and character 3-gram cosine similarity
+  - Measuring Recall@K, Hit Rate@K, and MRR alongside grounded `[id]` citation markers
+prerequisites:
+  - Python basics — lists, dictionaries, sets, loops, functions, `argparse`
+  - Basic familiarity with JSON, JSONL files, and regular expressions (`re`)
+  - High-school math — logarithms, square roots, dot products, averages
+program: |
+  Your program runs as `python -m app.main <subcommand> [args...]` with one subcommand per stage:
+  `chunk`, `chunk-md`, `bm25`, `tfidf`, `hybrid`, `rerank`, `cache-sim`, and `eval` (plus `--filter`
+  across the four search commands). All structured output is JSON on stdout; debug logs go to stderr.
+real_world: |
+  Production RAG stacks combine the exact stages you write here: LangChain and LlamaIndex handle
+  document splitting, Elasticsearch/OpenSearch/pgvector handle BM25 + vector search with metadata
+  filters, Cohere Rerank or cross-encoders reorder candidate pools, Redis/GPTCache short-circuit
+  repeat queries semantically, and offline harnesses (Ragas, BEIR) track Recall@K and MRR before
+  every prompt or index change. Building every layer transparently makes debugging retrieval failures
+  second nature.
+extensions: []
+resources:
+  - title: Okapi BM25 — Wikipedia
+    url: https://en.wikipedia.org/wiki/Okapi_BM25
+  - title: Cormack, Clarke & Büttcher (2009) — Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods
+    url: https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf
+  - title: Manning, Raghavan & Schütze — Introduction to Information Retrieval
+    url: https://nlp.stanford.edu/IR-book/
+  - title: Python docs — math
+    url: https://docs.python.org/3/library/math.html
+  - title: Python docs — re
+    url: https://docs.python.org/3/library/re.html
+  - title: Python docs — collections
+    url: https://docs.python.org/3/library/collections.html

@@ -1,0 +1,73 @@
+slug: interpreter
+title: Build your own Interpreter
+short_name: Interpreter
+tagline: Build a complete tree-walk interpreter for the Lox language — from raw characters to closures, classes, and inheritance.
+difficulty: medium
+status: live
+category: languages
+estimated_hours: 20
+order: 10
+description: |
+  An interpreter turns plain text source code into running behavior. In this project you build
+  a full tree-walk interpreter for **Lox** (from Robert Nystrom's *Crafting Interpreters*)
+  entirely in Python's standard library.
+
+  You will start with a blank file and implement every classic compiler front-end and runtime
+  phase yourself: lexical scanning, recursive-descent parsing, AST evaluation, statements and
+  lexical environments, control flow, first-class functions and closures, static variable
+  resolution, classes with `this` and constructors, and single inheritance with `super`.
+skills:
+  - Designing a lexical scanner (tokenizer) with error recovery and line tracking
+  - Writing a recursive-descent parser with operator precedence and AST nodes
+  - Evaluating expressions with dynamic types, truthiness, and runtime errors
+  - Managing lexical scopes, blocks, and variable environments
+  - Implementing control flow via short-circuit logic, `if`/`else`, `while`, and desugared `for`
+  - Supporting first-class functions, native functions (`clock`), recursion, and closures
+  - Building a static resolver pass to enforce lexical scoping and catch compile-time bugs
+  - Implementing classes, instances, fields, methods, `this`, constructors (`init`), and `super`
+prerequisites:
+  - Python basics — classes, dataclasses, recursion, dictionaries, and exceptions
+  - Comfortable running commands in a terminal
+  - Basic familiarity with programming language syntax (expressions, loops, functions)
+program: |
+  Your program runs as `python -m app.main <command> <filename>`, where `<command>` is one of
+  `tokenize`, `parse`, `evaluate`, or `run`. Lexical and syntax/resolution errors exit with
+  status **65**; runtime errors exit with status **70**.
+real_world: |
+  Production languages such as Python, Ruby, JavaScript, and Lua split execution into the same
+  core phases: scanning, parsing, semantic analysis/resolution, and execution (though many
+  compile the AST to bytecode or machine code for speed). Once you have built Lox end to end,
+  concepts like closures, shadowing, static vs dynamic scoping, and method dispatch stop being
+  black boxes.
+extensions:
+  - slug: parsing-expressions
+    title: Parsing Expressions
+    description: Parse token streams into an expression AST using recursive descent and print S-expressions.
+  - slug: evaluating-expressions
+    title: Evaluating Expressions
+    description: Walk expression ASTs to compute values, enforce Lox equality and truthiness, and report runtime errors.
+  - slug: statements-and-state
+    title: Statements & State
+    description: Add `print`, expression statements, variables, assignment, blocks, and lexical scopes.
+  - slug: control-flow
+    title: Control Flow
+    description: Implement `if`/`else`, short-circuiting `and`/`or`, `while` loops, and desugared `for` loops.
+  - slug: functions
+    title: Functions
+    description: Support native `clock()`, user-defined functions, `return`, recursion, higher-order functions, and closures.
+  - slug: resolving-binding
+    title: Resolving & Binding
+    description: Add a static resolver pass for exact lexical binding depths and compile-time error checks.
+  - slug: classes
+    title: Classes
+    description: Implement class declarations, instances, fields, methods, `this` binding, and `init` constructors.
+  - slug: inheritance
+    title: Inheritance
+    description: Add single inheritance with `<`, method overriding, and `super` method dispatch.
+resources:
+  - title: Crafting Interpreters — Robert Nystrom
+    url: https://craftinginterpreters.com/
+  - title: Crafting Interpreters — A Tree-Walk Interpreter (jlox)
+    url: https://craftinginterpreters.com/a-tree-walk-interpreter.html
+  - title: Python docs — dataclasses
+    url: https://docs.python.org/3/library/dataclasses.html

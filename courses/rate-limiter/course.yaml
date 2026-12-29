@@ -1,0 +1,53 @@
+slug: rate-limiter
+title: Build your own Rate Limiter
+short_name: Rate Limiter
+tagline: Implement production API rate-limiting algorithms from scratch — fixed & sliding windows, token/leaky buckets, per-key TTL eviction, HTTP 429 middleware and weighted request costs.
+difficulty: medium
+status: early_access
+category: networking
+estimated_hours: 9
+order: 18
+description: |
+  Every public API needs protection against accidental request floods, noisy tenants, and
+  intentional abuse. In this project you build five classic rate-limiting algorithms from
+  scratch in pure Python, add per-key isolation with idle TTL eviction, wrap them in a
+  thread-safe HTTP 429 middleware server, and finish with weighted endpoint cost rules.
+
+  You will use only the Python standard library — no Redis, no Flask, no third-party rate
+  limiting packages. A deterministic stdin simulator lets you test exact boundary math,
+  bursts, and refill curves before serving real concurrent HTTP traffic.
+skills:
+  - Fixed window counter bucketing and boundary-burst analysis
+  - Exact sliding window log with timestamp deques
+  - O(1)-memory sliding window counter approximation
+  - Continuous-refill token bucket for burst-tolerant APIs
+  - Constant-outflow leaky bucket for traffic shaping
+  - Per-key tenant isolation, idle TTL eviction, and runtime stats
+  - Thread-safe HTTP 429 middleware with standard rate-limit headers
+  - Atomic weighted cost accounting and path-based exemption rules
+prerequisites:
+  - Python basics — classes, dicts, deques, argparse, JSON
+  - Basic familiarity with HTTP status codes and headers
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as `python -m app.main <command> [options]` with two modes:
+  `sim <algo> [options]` (reads `<timestamp> <key> [cost_or_path]` lines from stdin)
+  and `serve --port P --algo <algo> [options]` (listens on `127.0.0.1:P`).
+real_world: |
+  Stripe, Cloudflare, GitHub, and Envoy all rely on variants of the algorithms in this
+  course. At single-node scale you protect memory with per-key TTL eviction and a mutex;
+  at fleet scale you move the same counters and token-bucket math into Redis Lua scripts
+  or local-plus-gossip rate-limiters, emitting `429 Too Many Requests` and standard
+  `RateLimit` / `Retry-After` headers so well-behaved clients back off automatically.
+extensions: []
+resources:
+  - title: "RFC 6585 — Additional HTTP Status Codes (Section 4: 429 Too Many Requests)"
+    url: https://www.rfc-editor.org/rfc/rfc6585#section-4
+  - title: IETF Draft — RateLimit Header Fields for HTTP
+    url: https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/
+  - title: Stripe Engineering — Scaling your API with rate limiters
+    url: https://stripe.com/blog/rate-limiters
+  - title: Cloudflare Blog — How we built rate limiting capable of scaling to millions of domains
+    url: https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
+  - title: Python docs — http.server & threading
+    url: https://docs.python.org/3/library/http.server.html

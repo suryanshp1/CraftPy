@@ -1,0 +1,89 @@
+slug: redis
+title: Build your own Redis
+short_name: Redis
+tagline: Build a fast, RESP2-speaking in-memory database from raw TCP sockets — complete with RDB, AOF, replication, streams, transactions, pub/sub, sorted sets, bitmaps, geo, and ACL auth.
+difficulty: medium
+status: live
+category: databases
+estimated_hours: 26
+order: 6
+description: |
+  Redis is the Swiss Army knife of backend engineering: cache, message broker, leaderboard,
+  rate limiter, and distributed lock manager — all speaking a remarkably clean wire protocol
+  called RESP2 over plain TCP.
+
+  In this project you start from an empty Python file and build a multi-client Redis server
+  with the Python standard library alone. Along the way you implement binary RDB loading,
+  append-only file (AOF) persistence, leader-follower replication with `WAIT`, streams with
+  blocking reads, `MULTI`/`EXEC` transactions with `WATCH` optimistic locking, lists with
+  blocking pops, Pub/Sub channels, sorted sets, bitmaps, WGS84 geospatial indexing, and
+  SHA-256 ACL authentication.
+skills:
+  - Implementing the RESP2 wire protocol over TCP sockets
+  - Designing thread-safe in-memory data structures with fine-grained expiry
+  - Parsing binary RDB snapshots and managing multi-part AOF logs
+  - Building leader-follower replication with PSYNC, byte offsets, and WAIT
+  - Coordinating blocking clients (BLPOP, XREAD BLOCK) with condition variables
+  - Implementing atomic transactions (MULTI/EXEC/DISCARD) and optimistic locking (WATCH)
+  - Encoding 52-bit WGS84 geohashes and Haversine radius queries
+  - Enforcing ACL authentication with SHA-256 password digests
+prerequisites:
+  - Python fundamentals — classes, bytes vs str, dicts, context managers
+  - Basic familiarity with TCP sockets and threads
+  - Familiarity with basic Redis commands (PING, GET, SET) helps but is not required
+program: |
+  Your program runs as `python -m app.main` and listens on `127.0.0.1:6379` by default.
+  Later stages pass `--port`, `--dir`, `--dbfilename`, `--appendonly`, `--appenddirname`,
+  `--appendfilename`, `--appendfsync`, and `--replicaof "<host> <port>"`.
+real_world: |
+  Production Redis, Valkey, and DragonflyDB use the exact same RESP2 framing, RDB binary
+  encoding, replication offset tracking, and data-structure semantics you build here — scaled
+  up with io_uring/epoll event loops, jemalloc slabs, copy-on-write fork snapshots, and
+  cluster hash slots. Once you finish this project, `redis-cli MONITOR`, `INFO replication`,
+  and AOF recovery logs will read like plain English.
+extensions:
+  - slug: persistence-rdb
+    title: RDB Persistence
+    description: Configure RDB directories and parse binary dump.rdb snapshots with expiry timestamps.
+  - slug: persistence-aof
+    title: AOF Persistence
+    description: Maintain multi-part append-only files, manifests, write filtering, and startup replay.
+  - slug: replication
+    title: Replication
+    description: Implement leader-follower handshakes, empty RDB transfers, propagation, ACKs, and WAIT.
+  - slug: streams
+    title: Streams
+    description: Store append-only event streams with validated/auto IDs, XRANGE, and blocking XREAD.
+  - slug: transactions
+    title: Transactions
+    description: Implement INCR plus atomic MULTI, EXEC, and DISCARD command queues.
+  - slug: optimistic-locking
+    title: Optimistic Locking
+    description: Track key mutations with WATCH and UNWATCH to abort conflicted transactions.
+  - slug: lists
+    title: Lists
+    description: Build RPUSH, LPUSH, LRANGE, LLEN, LPOP, and fair blocking BLPOP queues.
+  - slug: pub-sub
+    title: Pub/Sub
+    description: Support channel subscriptions, subscribed command modes, PUBLISH delivery, and UNSUBSCRIBE.
+  - slug: sorted-sets
+    title: Sorted Sets
+    description: Maintain score-ordered unique members with ZADD, ZRANK, ZRANGE, ZCARD, ZSCORE, and ZREM.
+  - slug: bitmaps
+    title: Bitmaps
+    description: Manipulate big-endian bit arrays with SETBIT, GETBIT, BITCOUNT, and BITOP.
+  - slug: geospatial
+    title: Geospatial Commands
+    description: Validate WGS84 coordinates, compute 52-bit geohashes, distances, and radius searches.
+  - slug: authentication
+    title: Authentication
+    description: Manage ACL users, SHA-256 password hashes, AUTH handshakes, and NOAUTH enforcement.
+resources:
+  - title: Redis serialization protocol (RESP2) specification
+    url: https://redis.io/docs/latest/develop/reference/protocol-spec/
+  - title: Redis RDB file format specification
+    url: https://rdb.fnordig.de/file_format.html
+  - title: Redis replication internals
+    url: https://redis.io/docs/latest/operate/oss_and_stack/management/replication/
+  - title: Python docs — socket & threading
+    url: https://docs.python.org/3/library/socket.html

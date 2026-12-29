@@ -1,0 +1,57 @@
+slug: lsm-tree
+title: Build your own LSM-Tree
+short_name: LSM-Tree
+tagline: Build a log-structured merge-tree storage engine from scratch — WAL, CRC32 recovery, tombstones, SSTables, sparse indexes, Bloom filters, range scans and compaction.
+difficulty: hard
+status: early_access
+category: databases
+estimated_hours: 12
+order: 17
+description: |
+  Write-heavy databases like RocksDB, LevelDB, Cassandra, and Pebble avoid slow random
+  disk writes by buffering mutations in memory and flushing them sequentially into sorted,
+  immutable files. In this project you start from an empty Python file and build a working
+  Log-Structured Merge-Tree (LSM-Tree) key-value storage engine using only the Python
+  standard library.
+
+  Across eight stages you will implement an in-memory Memtable backed by a Write-Ahead Log
+  (WAL), tombstone deletes, binary CRC32 WAL framing with crash recovery, immutable sorted
+  SSTable flushes with a manifest, binary-searched sparse indexes, embedded Bloom filters,
+  k-way merge range scans, and SSTable compaction.
+skills:
+  - Designing a crash-safe Write-Ahead Log (WAL) with length prefixes and `zlib.crc32` checksums
+  - Modeling deletes in append-only storage engines with tombstones
+  - Recovering valid entries after truncated tails or bit-flipped WAL records
+  - Serializing self-describing binary SSTable files with `struct` and footers
+  - Accelerating point lookups with binary-searched sparse indexes
+  - Skipping unnecessary disk reads with double-hashed Bloom filters (`hashlib.blake2b`)
+  - Merging overlapping layers via `heapq` k-way merge for inclusive range scans
+  - Reclaiming space and removing tombstones with atomic SSTable compaction
+prerequisites:
+  - Python basics — functions, classes, bytes, dicts, sorting, `heapq`, `bisect`
+  - Familiarity with binary file I/O (`open(..., "rb")`, `seek`, `struct`)
+  - Comfortable running CLI commands in a terminal
+program: |
+  Your program runs as `python -m app.main <db_dir> <command> [args...]` with subcommands:
+  `put`, `get`, `delete`, `flush`, `scan`, `compact`, and `stats`. Results go to stdout and
+  any debug logs go to stderr.
+real_world: |
+  RocksDB (Meta), LevelDB (Google), Pebble (CockroachDB), Cassandra, ScyllaDB, and BadgerDB
+  are all built on the LSM-Tree architecture you construct here. Real production engines
+  extend these exact primitives with multi-level compaction (leveled or tiered), block
+  compression (LZ4/Zstd), concurrent memtable rotation, prefix Bloom filters, and snapshots
+  for MVCC transactions.
+extensions: []
+resources:
+  - title: RocksDB — Architecture & Overview
+    url: https://github.com/facebook/rocksdb/wiki/RocksDB-Overview
+  - title: LevelDB — Implementation & File Format Docs
+    url: https://github.com/google/leveldb/blob/main/doc/impl.md
+  - title: Martin Kleppmann — Designing Data-Intensive Applications (Ch. 3)
+    url: https://dataintensive.net/
+  - title: Python docs — zlib
+    url: https://docs.python.org/3/library/zlib.html
+  - title: Python docs — struct
+    url: https://docs.python.org/3/library/struct.html
+  - title: Python docs — hashlib
+    url: https://docs.python.org/3/library/hashlib.html

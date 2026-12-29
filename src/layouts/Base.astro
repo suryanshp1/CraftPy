@@ -1,0 +1,462 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  title,
+  description = 'Learn systems programming in Python by building Redis, Git, SQLite, an HTTP server, a shell, and more from scratch — locally in your IDE. No sign-up required.',
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ecffe0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Titillium+Web:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    <script is:inline>
+      // Global localStorage progress helpers (schema v2, backwards-compatible with v1)
+      window.CraftPy = (function () {
+        const KEY = 'craftpy_progress_v1';
+        function todayKey() {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function emptyState() {
+          return {
+            schema: 2,
+            completed: {},
+            notes: {},
+            hintsUsed: {},
+            revealedRef: {},
+            quizPassed: {},
+            supportMode: 'guided',
+            streakDates: [],
+            last: null,
+            lastVisited: null,
+          };
+        }
+        function normalize(parsed) {
+          if (!parsed || typeof parsed !== 'object') return emptyState();
+          const mode = ['guided', 'standard', 'spec'].includes(parsed.supportMode) ? parsed.supportMode : 'guided';
+          return {
+            schema: 2,
+            completed: parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {},
+            notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
+            hintsUsed: parsed.hintsUsed && typeof parsed.hintsUsed === 'object' ? parsed.hintsUsed : {},
+            revealedRef: parsed.revealedRef && typeof parsed.revealedRef === 'object' ? parsed.revealedRef : {},
+            quizPassed: parsed.quizPassed && typeof parsed.quizPassed === 'object' ? parsed.quizPassed : {},
+            supportMode: mode,
+            streakDates: Array.isArray(parsed.streakDates) ? Array.from(new Set(parsed.streakDates.map(String))).sort() : [],
+            last: parsed.last || null,
+            lastVisited: parsed.lastVisited || null,
+          };
+        }
+        function load() {
+          try {
+            const raw = localStorage.getItem(KEY);
+            if (!raw) return emptyState();
+            return normalize(JSON.parse(raw));
+          } catch (_) {
+            return emptyState();
+          }
+        }
+        function save(state) {
+          const norm = normalize(state);
+          try {
+            localStorage.setItem(KEY, JSON.stringify(norm));
+          } catch (_) {}
+          window.dispatchEvent(new CustomEvent('craftpy:progress', { detail: norm }));
+          return norm;
+        }
+        function recordStreak(s, isoDate) {
+          const day = isoDate ? String(isoDate).slice(0, 10) : todayKey();
+          if (!s.streakDates.includes(day)) {
+            s.streakDates.push(day);
+            s.streakDates.sort();
+          }
+        }
+        function currentStreak(dates) {
+          if (!Array.isArray(dates) || !dates.length) return 0;
+          const set = new Set(dates);
+          const d = new Date();
+          let key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          if (!set.has(key)) {
+            d.setDate(d.getDate() - 1);
+            key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            if (!set.has(key)) return 0;
+          }
+          let count = 0;
+          while (set.has(key)) {
+            count++;
+            d.setDate(d.getDate() - 1);
+            key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          }
+          return count;
+        }
+        return {
+          KEY,
+          load,
+          save,
+          currentStreak,
+          isDone(courseSlug, stageId) {
+            const s = load();
+            return Boolean(s.completed[courseSlug] && s.completed[courseSlug][stageId]);
+          },
+          setDone(courseSlug, stageId, done, meta) {
+            const s = load();
+            if (!s.completed[courseSlug]) s.completed[courseSlug] = {};
+            if (done) {
+              const now = new Date().toISOString();
+              s.completed[courseSlug][stageId] = now;
+              recordStreak(s, now);
+            } else {
+              delete s.completed[courseSlug][stageId];
+            }
+            if (meta) s.last = { courseSlug, stageId, ...meta, at: Date.now() };
+            return save(s);
+          },
+          pinActive(courseSlug, stageId, meta) {
+            const s = load();
+            s.last = { courseSlug, stageId, ...meta, at: Date.now() };
+            return save(s);
+          },
+          touch(courseSlug, stageId, meta) {
+            // Passive visit only updates lastVisited so peeking never hijacks the active resume banner
+            const s = load();
+            s.lastVisited = { courseSlug, stageId, ...meta, at: Date.now() };
+            try {
+              localStorage.setItem(KEY, JSON.stringify(s));
+            } catch (_) {}
+          },
+          getResumeTarget() {
+            const s = load();
+            return s.last || s.lastVisited || null;
+          },
+          courseDoneCount(courseSlug) {
+            const s = load();
+            return Object.keys(s.completed[courseSlug] || {}).length;
+          },
+          getNote(courseSlug, stageId) {
+            const s = load();
+            return (s.notes[courseSlug] && s.notes[courseSlug][stageId]) || '';
+          },
+          setNote(courseSlug, stageId, text, meta) {
+            const s = load();
+            if (!s.notes[courseSlug]) s.notes[courseSlug] = {};
+            if (text && text.trim()) {
+              s.notes[courseSlug][stageId] = text;
+              if (meta) s.last = { courseSlug, stageId, ...meta, at: Date.now() };
+            } else {
+              delete s.notes[courseSlug][stageId];
+            }
+            return save(s);
+          },
+          recordHintUsed(courseSlug, stageId, count) {
+            const s = load();
+            if (!s.hintsUsed[courseSlug]) s.hintsUsed[courseSlug] = {};
+            const prev = Number(s.hintsUsed[courseSlug][stageId] || 0);
+            if (count > prev) {
+              s.hintsUsed[courseSlug][stageId] = count;
+              save(s);
+            }
+          },
+          recordRefRevealed(courseSlug, stageId) {
+            const s = load();
+            if (!s.revealedRef[courseSlug]) s.revealedRef[courseSlug] = {};
+            if (!s.revealedRef[courseSlug][stageId]) {
+              s.revealedRef[courseSlug][stageId] = new Date().toISOString();
+              save(s);
+            }
+          },
+          isRefRevealed(courseSlug, stageId) {
+            const s = load();
+            return Boolean(s.revealedRef[courseSlug] && s.revealedRef[courseSlug][stageId]);
+          },
+          recordQuizPassed(courseSlug, stageId) {
+            const s = load();
+            if (!s.quizPassed[courseSlug]) s.quizPassed[courseSlug] = {};
+            s.quizPassed[courseSlug][stageId] = new Date().toISOString();
+            save(s);
+          },
+          getSupportMode() {
+            return load().supportMode || 'guided';
+          },
+          setSupportMode(mode) {
+            const s = load();
+            s.supportMode = ['guided', 'standard', 'spec'].includes(mode) ? mode : 'guided';
+            return save(s);
+          },
+          reset() {
+            save(emptyState());
+          },
+          exportJson() {
+            return JSON.stringify(load(), null, 2);
+          },
+          importJson(text) {
+            const parsed = JSON.parse(text);
+            if (typeof parsed !== 'object' || !parsed) throw new Error('Invalid backup file');
+            save(parsed);
+          },
+          importTesterProgress(courseSlug, rawData, stageOrderMap) {
+            if (!rawData || typeof rawData !== 'object' || !Array.isArray(rawData.passed)) {
+              throw new Error('Not a valid .byo/progress.json file (missing "passed" array).');
+            }
+            const s = load();
+            if (!s.completed[courseSlug]) s.completed[courseSlug] = {};
+            if (!s.hintsUsed[courseSlug]) s.hintsUsed[courseSlug] = {};
+            const passedAt = rawData.passed_at && typeof rawData.passed_at === 'object' ? rawData.passed_at : {};
+            const hints = rawData.hints_used && typeof rawData.hints_used === 'object' ? rawData.hints_used : {};
+            let added = 0;
+            let maxOrder = -1;
+            let lastStageId = null;
+            rawData.passed.forEach((rawId) => {
+              const sid = String(rawId);
+              if (!s.completed[courseSlug][sid]) added++;
+              const ts = passedAt[sid] || new Date().toISOString();
+              s.completed[courseSlug][sid] = ts;
+              recordStreak(s, ts);
+              const ord = stageOrderMap && stageOrderMap[sid] != null ? Number(stageOrderMap[sid]) : 0;
+              if (ord >= maxOrder) {
+                maxOrder = ord;
+                lastStageId = sid;
+              }
+            });
+            Object.entries(hints).forEach(([sid, cnt]) => {
+              const n = Number(cnt || 0);
+              const prev = Number(s.hintsUsed[courseSlug][sid] || 0);
+              if (n > prev) s.hintsUsed[courseSlug][sid] = n;
+            });
+            if (lastStageId) {
+              s.last = { courseSlug, stageId: lastStageId, order: maxOrder, at: Date.now() };
+            }
+            save(s);
+            return { added, totalPassed: rawData.passed.length };
+          },
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <Nav currentPath={currentPath} />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+
+    <!-- Design-system confirmation modal (replaces jarring native confirm()/alert()) -->
+    <dialog class="cp-dialog" id="cp-confirm-dialog" aria-labelledby="cp-dialog-title" aria-describedby="cp-dialog-desc">
+      <div class="cp-dialog-head">
+        <div>
+          <span class="cp-dialog-kicker" id="cp-dialog-kicker">Confirm</span>
+          <h3 class="cp-dialog-title" id="cp-dialog-title">Are you sure?</h3>
+        </div>
+        <button type="button" class="cp-dialog-close" id="cp-dialog-x" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="cp-dialog-body">
+        <p id="cp-dialog-desc"></p>
+        <p class="cp-dialog-note" id="cp-dialog-note" hidden></p>
+      </div>
+      <div class="cp-dialog-actions">
+        <button type="button" class="btn btn-ghost" id="cp-dialog-cancel">Cancel</button>
+        <button type="button" class="btn btn-outline" id="cp-dialog-alt" hidden></button>
+        <button type="button" class="btn btn-green" id="cp-dialog-confirm">Confirm</button>
+      </div>
+    </dialog>
+
+    <div class="cp-toast-stack" id="cp-toast-stack" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      // Design-system toast helper
+      window.CraftPyToast = function (message, tone) {
+        const stack = document.getElementById('cp-toast-stack');
+        if (!stack || !message) return;
+        const el = document.createElement('div');
+        el.className = 'cp-toast' + (tone === 'success' ? ' is-success' : tone === 'error' ? ' is-error' : '');
+        el.textContent = String(message);
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('is-leaving');
+          setTimeout(() => el.remove(), 200);
+        }, tone === 'error' ? 4000 : 2400);
+      };
+
+      // Design-system Promise confirmation dialog (returns 'confirm' | 'alt' | 'cancel')
+      window.CraftPyConfirm = function (opts) {
+        const dlg = document.getElementById('cp-confirm-dialog');
+        if (!dlg || typeof dlg.showModal !== 'function') {
+          return Promise.resolve('cancel');
+        }
+        const cfg = opts || {};
+        const titleEl = document.getElementById('cp-dialog-title');
+        const kickerEl = document.getElementById('cp-dialog-kicker');
+        const descEl = document.getElementById('cp-dialog-desc');
+        const noteEl = document.getElementById('cp-dialog-note');
+        const cancelBtn = document.getElementById('cp-dialog-cancel');
+        const altBtn = document.getElementById('cp-dialog-alt');
+        const confirmBtn = document.getElementById('cp-dialog-confirm');
+        const closeX = document.getElementById('cp-dialog-x');
+
+        const isDanger = cfg.tone === 'danger';
+        dlg.classList.toggle('is-danger', isDanger);
+        kickerEl.textContent = cfg.kicker || (isDanger ? 'Destructive action' : 'Confirm');
+        titleEl.textContent = cfg.title || 'Are you sure?';
+        descEl.textContent = cfg.message || '';
+        if (cfg.note) {
+          noteEl.hidden = false;
+          noteEl.textContent = cfg.note;
+        } else {
+          noteEl.hidden = true;
+          noteEl.textContent = '';
+        }
+        cancelBtn.textContent = cfg.cancelLabel || 'Cancel';
+        confirmBtn.textContent = cfg.confirmLabel || 'Confirm';
+        confirmBtn.className = isDanger ? 'btn cp-btn-danger' : 'btn btn-green';
+
+        if (cfg.altLabel) {
+          altBtn.hidden = false;
+          altBtn.textContent = cfg.altLabel;
+        } else {
+          altBtn.hidden = true;
+          altBtn.textContent = '';
+        }
+
+        const prevFocus = document.activeElement;
+
+        return new Promise((resolve) => {
+          let settled = false;
+          function done(result) {
+            if (settled) return;
+            settled = true;
+            if (dlg.open) dlg.close();
+            cleanup();
+            if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+            resolve(result);
+          }
+          function onConfirm() { done('confirm'); }
+          function onAlt() { done('alt'); }
+          function onCancel() { done('cancel'); }
+          function onBackdrop(e) {
+            const rect = dlg.getBoundingClientRect();
+            const outside =
+              e.clientX < rect.left || e.clientX > rect.right ||
+              e.clientY < rect.top || e.clientY > rect.bottom;
+            if (outside) done('cancel');
+          }
+          function onNativeCancel(e) {
+            e.preventDefault();
+            done('cancel');
+          }
+          function cleanup() {
+            confirmBtn.removeEventListener('click', onConfirm);
+            altBtn.removeEventListener('click', onAlt);
+            cancelBtn.removeEventListener('click', onCancel);
+            closeX.removeEventListener('click', onCancel);
+            dlg.removeEventListener('click', onBackdrop);
+            dlg.removeEventListener('cancel', onNativeCancel);
+          }
+          confirmBtn.addEventListener('click', onConfirm);
+          altBtn.addEventListener('click', onAlt);
+          cancelBtn.addEventListener('click', onCancel);
+          closeX.addEventListener('click', onCancel);
+          dlg.addEventListener('click', onBackdrop);
+          dlg.addEventListener('cancel', onNativeCancel);
+
+          dlg.showModal();
+          if (isDanger) cancelBtn.focus();
+          else if (cfg.altLabel) altBtn.focus();
+          else confirmBtn.focus();
+        });
+      };
+    </script>
+
+    <script is:inline>
+      // Inject copy buttons on prose code blocks & wire inline copy buttons
+      function copyWithFeedback(text, btn, idleLabel) {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            btn.textContent = 'Copied';
+            setTimeout(() => (btn.textContent = idleLabel), 1500);
+            return;
+          } catch (_) {
+            btn.textContent = 'Unavailable';
+            setTimeout(() => (btn.textContent = idleLabel), 1500);
+            return;
+          }
+        }
+        navigator.clipboard.writeText(text).then(
+          () => {
+            btn.textContent = 'Copied';
+            setTimeout(() => (btn.textContent = idleLabel), 1500);
+          },
+          () => {
+            btn.textContent = 'Failed';
+            setTimeout(() => (btn.textContent = idleLabel), 1500);
+          }
+        );
+      }
+
+      window.CraftPyCopy = copyWithFeedback;
+
+      function initCopyButtons() {
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-copy-btn';
+          btn.textContent = 'Copy';
+          btn.setAttribute('aria-label', 'Copy code snippet');
+          btn.addEventListener('click', () => {
+            const code = pre.querySelector('code');
+            const text = code ? code.innerText : pre.innerText;
+            copyWithFeedback(text, btn, 'Copy');
+          });
+          pre.appendChild(btn);
+        });
+
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+          if (btn.dataset.copyWired) return;
+          btn.dataset.copyWired = '1';
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-copy') || '';
+            const orig = btn.dataset.copyLabel || btn.textContent || 'Copy';
+            btn.dataset.copyLabel = orig;
+            copyWithFeedback(target, btn, orig);
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCopyButtons);
+      } else {
+        initCopyButtons();
+      }
+    </script>
+  </body>
+</html>

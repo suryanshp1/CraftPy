@@ -1,0 +1,61 @@
+slug: docker
+title: Build your own Docker
+short_name: Docker
+tagline: Implement container execution, stream wiring, filesystem & PID isolation, and a Docker Registry v2 image puller in Python.
+difficulty: medium
+status: deprecated
+category: systems
+estimated_hours: 6
+order: 16
+description: |
+  > **Note (Legacy course):** Upstream marks *Build your own Docker* as **deprecated** (legacy).
+  > It remains one of the best classic Linux container-internals projects for understanding how
+  > Docker actually runs a process in an isolated root filesystem with image layers pulled over HTTP.
+
+  Containers are not lightweight virtual machines — on Linux they are ordinary processes wrapped
+  with kernel isolation primitives (`chroot`/`pivot_root`, namespaces, and cgroups) plus a layered
+  tar-archive image format fetched over the Docker Registry HTTP API V2.
+
+  In this project you start from an empty Python file and build a minimal container runner using
+  only Python's standard library: executing programs, wiring stdout/stderr, propagating exit codes,
+  isolating the root filesystem, isolating process IDs (with real Linux `chroot(2)` and
+  `unshare(CLONE_NEWPID)` when running as root on Linux, and an honest portable sandboxed mode on
+  macOS/Windows/non-root), and pulling layered gzipped tar images from a local Docker Registry v2
+  server (including optional Bearer token authentication and path-traversal protection).
+skills:
+  - Spawning child processes with explicit argv arrays and no shell injection
+  - Inheriting stdout/stderr file descriptors cleanly without corruption
+  - Propagating exact exit codes and POSIX signal exit statuses (128 + signal)
+  - Filesystem isolation with temporary rootfs snapshots and Linux `chroot(2)` / `pivot_root(2)`
+  - Process isolation with Linux `unshare(CLONE_NEWPID)` and POSIX sessions
+  - Implementing the Docker Registry HTTP API V2 (manifests, Bearer tokens, SHA-256 blob verification)
+  - Safely extracting gzipped tar layers while preventing Zip Slip / Tar Slip path traversal
+prerequisites:
+  - Python basics — functions, `subprocess`, `os`, `pathlib`, `tarfile`, JSON
+  - Comfortable running commands in a terminal
+  - Basic familiarity with `docker run` and container images
+program: |
+  Your program runs as `python -m app.main run [--chroot] <image> <command> [args...]`.
+  Early stages run local placeholder images; Stage 4 accepts local directory snapshots,
+  Stage 5 isolates process IDs/sessions, and Stage 6 pulls images from a local Docker
+  Registry v2 HTTP URL (`http://127.0.0.1:<port>/<repo>:<tag>`).
+real_world: |
+  Production container runtimes like `runc`, `crun`, and `containerd` layer additional Linux
+  kernel features onto these exact building blocks: `pivot_root(2)` with mount namespaces
+  (`CLONE_NEWNS`), overlayfs copy-on-write filesystems, cgroups v2 resource limits, network/user
+  namespaces, seccomp filters, and OCI image specs. On macOS and Windows, Docker Desktop runs a
+  lightweight Linux VM so those kernel primitives actually exist.
+extensions: []
+resources:
+  - title: Linux man page — pid_namespaces(7)
+    url: https://man7.org/linux/man-pages/man7/pid_namespaces.7.html
+  - title: Linux man page — unshare(2)
+    url: https://man7.org/linux/man-pages/man2/unshare.2.html
+  - title: Linux man page — chroot(2)
+    url: https://man7.org/linux/man-pages/man2/chroot.2.html
+  - title: OCI Distribution Specification (Registry HTTP API V2)
+    url: https://github.com/opencontainers/distribution-spec/blob/main/spec.md
+  - title: Python docs — subprocess
+    url: https://docs.python.org/3/library/subprocess.html
+  - title: Python docs — tarfile
+    url: https://docs.python.org/3/library/tarfile.html

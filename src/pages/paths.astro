@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import CourseIcon from '../components/CourseIcon.astro';
+import { DIFFICULTY_LABELS, LEARNING_PATHS, getAllCourses } from '../lib/catalog';
+
+const courses = getAllCourses();
+const bySlug = new Map(courses.map((c) => [c.slug, c]));
+
+const paths = LEARNING_PATHS.map((p) => {
+  const items = p.courses
+    .map((entry) => {
+      const course = bySlug.get(entry.slug);
+      return course ? { ...entry, course } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const totalStages = items.reduce((s, i) => s + i.course.stages.length, 0);
+  const totalHours = items.reduce((s, i) => s + i.course.estimated_hours, 0);
+  return { ...p, items, totalStages, totalHours };
+});
+---
+
+<Base title="Learning Paths — CraftPy">
+  <section class="band band-mint band-compact">
+    <div class="container">
+      <h1>Guided learning paths</h1>
+      <p class="lead path-lead">
+        Don't know which of the {courses.length} projects to build next? Pick a track below and follow
+        the order — each project prepares you for the protocols, data structures, and failure modes of the next.
+      </p>
+    </div>
+  </section>
+
+  <section class="band band-white band-compact">
+    <div class="container paths-stack">
+      {paths.map((p) => (
+        <section class="path-card" id={p.slug}>
+          <div class="path-head">
+            <div>
+              <h2>{p.title}</h2>
+              <p class="path-tagline">{p.tagline}</p>
+              <p class="path-aud muted">{p.audience}</p>
+            </div>
+            <div class="path-stats">
+              <div class="ps-line"><strong>{p.items.length}</strong> projects · <strong>{p.totalStages}</strong> stages · ~<strong>{p.totalHours}h</strong></div>
+              <div class="ps-prog" data-path-prog={p.slug}>
+                <span data-path-text={p.slug}>0 / {p.totalStages} stages</span>
+                <div class="ps-track"><div class="ps-fill" data-path-bar={p.slug} style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <ol class="path-steps">
+            {p.items.map((item, idx) => (
+              <li class="path-step" data-path-course={item.course.slug} data-total={item.course.stages.length}>
+                <div class="step-num">{idx + 1}</div>
+                <CourseIcon slug={item.course.slug} size="sm" />
+                <div class="step-body">
+                  <div class="step-top">
+                    <a href={`/courses/${item.course.slug}`} class="step-title">{item.course.title}</a>
+                    <span class="chip chip-outline">{DIFFICULTY_LABELS[item.course.difficulty]}</span>
+                  </div>
+                  <p class="step-why">{item.why}</p>
+                  <div class="step-meta">
+                    <span>{item.course.stages.length} stages</span>
+                    <span>·</span>
+                    <span>~{item.course.estimated_hours}h</span>
+                    <span class="step-done-badge" data-course-badge={item.course.slug}></span>
+                  </div>
+                </div>
+                <div class="step-actions">
+                  <a href={`/courses/${item.course.slug}`} class="btn btn-primary-sm" data-course-cta={item.course.slug}>Open</a>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <script
+    is:inline
+    define:vars={{
+      pathDefs: paths.map((p) => ({
+        slug: p.slug,
+        total: p.totalStages,
+        courses: p.items.map((i) => ({ slug: i.course.slug, total: i.course.stages.length })),
+      })),
+    }}
+  >
+    function hydratePaths() {
+      if (!window.CraftPy) return;
+      pathDefs.forEach((p) => {
+        let doneTotal = 0;
+        p.courses.forEach((c) => {
+          const done = window.CraftPy.courseDoneCount(c.slug);
+          doneTotal += done;
+          const badge = document.querySelector(`[data-course-badge="${c.slug}"]`);
+          const cta = document.querySelector(`[data-course-cta="${c.slug}"]`);
+          if (badge) badge.textContent = done > 0 ? `· ${done}/${c.total} done` : '';
+          if (cta) cta.textContent = done >= c.total ? 'Review' : done > 0 ? 'Continue' : 'Start';
+        });
+        const pct = p.total ? Math.round((doneTotal / p.total) * 100) : 0;
+        const text = document.querySelector(`[data-path-text="${p.slug}"]`);
+        const bar = document.querySelector(`[data-path-bar="${p.slug}"]`);
+        if (text) text.textContent = `${doneTotal} / ${p.total} stages (${pct}%)`;
+        if (bar) bar.style.width = `${pct}%`;
+      });
+    }
+    hydratePaths();
+    window.addEventListener('craftpy:progress', hydratePaths);
+  </script>
+</Base>
+
+<style>
+  .path-lead { margin-top: 12px; max-width: 720px; }
+  .paths-stack { display: flex; flex-direction: column; gap: 36px; }
+  .path-card {
+    border: 1px solid var(--ink);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--canvas);
+    box-shadow: var(--shadow-soft);
+  }
+  .path-head {
+    background: var(--canvas-mint);
+    padding: 28px 30px;
+    border-bottom: 1px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .path-tagline { margin-top: 8px; font-size: 16px; max-width: 640px; }
+  .path-aud { margin-top: 4px; font-size: 14px; }
+  .path-stats { min-width: 240px; display: flex; flex-direction: column; gap: 8px; }
+  .ps-line { font-size: 14px; }
+  .ps-prog { font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; gap: 5px; }
+  .ps-track { height: 8px; background: var(--canvas); border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .ps-fill { height: 100%; background: var(--primary); }
+
+  .path-steps { list-style: none; margin: 0; padding: 0; }
+  .path-step {
+    display: grid;
+    grid-template-columns: 38px 42px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--hairline);
+    transition: background 0.15s ease;
+  }
+  .path-step:hover { background: #f8fdf6; }
+  .path-step:hover :global(.course-icon) {
+    transform: translate(-1px, -1.5px) rotate(-3deg) scale(1.05);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .path-step:hover :global(.course-icon.ci-dark) {
+    box-shadow: 3px 3px 0 var(--primary);
+  }
+  .path-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--canvas-mint);
+    border: 1.5px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .step-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .step-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; }
+  .step-title:hover { text-decoration: underline; text-decoration-color: var(--primary); text-decoration-thickness: 3px; }
+  .step-why { margin-top: 4px; font-size: 14.5px; color: #363f3b; }
+  .step-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .step-done-badge { color: #0a6847; font-weight: 700; }
+  @media (max-width: 680px) {
+    .path-step { grid-template-columns: 34px 42px 1fr; }
+    .step-actions { grid-column: 3; justify-self: start; }
+  }
+</style>

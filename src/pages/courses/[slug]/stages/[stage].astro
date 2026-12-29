@@ -1,0 +1,1203 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CourseIcon from '../../../../components/CourseIcon.astro';
+import {
+  COURSE_LABS,
+  DIFFICULTY_LABELS,
+  getAllCourses,
+  type CourseMeta,
+  type StageMeta,
+} from '../../../../lib/catalog';
+
+export function getStaticPaths() {
+  const paths: {
+    params: { slug: string; stage: string };
+    props: { course: CourseMeta; stage: StageMeta; prev?: StageMeta; next?: StageMeta };
+  }[] = [];
+  for (const course of getAllCourses()) {
+    course.stages.forEach((stage, i) => {
+      paths.push({
+        params: { slug: course.slug, stage: stage.slug },
+        props: {
+          course,
+          stage,
+          prev: i > 0 ? course.stages[i - 1] : undefined,
+          next: i < course.stages.length - 1 ? course.stages[i + 1] : undefined,
+        },
+      });
+    });
+  }
+  return paths;
+}
+
+interface Props {
+  course: CourseMeta;
+  stage: StageMeta;
+  prev?: StageMeta;
+  next?: StageMeta;
+}
+
+const { course, stage, prev, next } = Astro.props;
+const lab = COURSE_LABS[course.slug];
+
+const groups = [
+  { slug: 'base', title: 'Core', stages: course.stages.filter((s) => s.extension === 'base') },
+  ...course.extensions.map((ext) => ({
+    slug: ext.slug,
+    title: ext.title,
+    stages: course.stages.filter((s) => s.extension === ext.slug),
+  })),
+].filter((g) => g.stages.length > 0);
+
+const socraticPrompt = [
+  `You are my Socratic systems-programming mentor for "${course.title}".`,
+  `Current stage: Stage ${stage.order} — ${stage.title}.`,
+  `Key concepts: ${stage.concepts.join(', ') || 'systems programming'}.`,
+  `Local verification test: tests/${stage.test}.`,
+  '',
+  'Rules:',
+  '1. Do NOT write the full solution code for me.',
+  '2. First ask me what I tried and ask for the failing output from `python tester.py`.',
+  '3. Give at most ONE targeted hint or guiding question per turn.',
+  '4. Explain underlying protocol/data-structure invariants and Python stdlib edge cases.',
+].join('\n');
+
+const reviewPrompt = [
+  `I just finished Stage ${stage.order} ("${stage.title}") of "${course.title}" in pure Python.`,
+  `My code passes the deterministic test suite (tests/${stage.test}).`,
+  `Key concepts: ${stage.concepts.join(', ') || 'systems programming'}.`,
+  '',
+  'Act as a strict senior staff engineer doing an adversarial code review on the code I paste next:',
+  '1. Do NOT rewrite the whole file — point to exact lines/functions.',
+  '2. Find 3 real-world edge cases, malformed inputs, concurrency races, or security risks that a happy-path unit test would miss.',
+  '3. Check algorithmic complexity and memory behavior at 100x input size.',
+  '4. End with ONE follow-up question to test whether I truly understand why my code works.',
+].join('\n');
+---
+
+<Base title={`Stage ${stage.order}: ${stage.title} — ${course.short_name} — CraftPy`}>
+  <div class="stage-shell">
+    <!-- Left roadmap sidebar -->
+    <aside class="stage-sidebar" id="stage-sidebar" aria-label="Course stages">
+      <div class="sb-top">
+        <a href={`/courses/${course.slug}`} class="sb-course">
+          <span class="sb-back" aria-hidden="true">←</span>
+          <CourseIcon slug={course.slug} size="xs" />
+          <span>{course.short_name}</span>
+        </a>
+        <div class="sb-prog">
+          <div class="sb-prog-text" id="sb-prog-text">0 / {course.stages.length} done</div>
+          <div class="sb-bar"><div class="sb-fill" id="sb-fill" style="width:0%"></div></div>
+        </div>
+        <a href={`/starters/${course.slug}.zip`} class="btn btn-green sb-dl" download>Starter ZIP</a>
+        {lab && (
+          <a href={lab.href} class="sb-lab-link">Interactive lab →</a>
+        )}
+      </div>
+
+      <nav class="sb-nav">
+        {groups.map((g) => (
+          <div class="sb-group">
+            <div class="sb-group-title">{g.title}</div>
+            <ul>
+              {g.stages.map((s) => (
+                <li data-sb-id={s.id} class:list={[{ current: s.id === stage.id }]}>
+                  <a href={`/courses/${course.slug}/stages/${s.slug}`}>
+                    <span class="sb-dot" aria-hidden="true"></span>
+                    <span class="sb-num">{s.order}.</span>
+                    <span class="sb-label">{s.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </aside>
+
+    <!-- Main mentor workspace -->
+    <article class="stage-main" id="stage-article" data-support-mode="guided">
+      <div class="stage-topbar">
+        <button type="button" class="btn btn-ghost sb-mobile-toggle" id="sb-mobile-toggle">
+          Stages ({stage.order}/{course.stages.length})
+        </button>
+        <div class="top-meta">
+          <span class="chip chip-mint">Stage {stage.order} of {course.stages.length}</span>
+          <span class="chip chip-outline">{DIFFICULTY_LABELS[stage.difficulty]}</span>
+          <span class="chip chip-outline">~{stage.estimate} min</span>
+          {stage.extension !== 'base' && (
+            <span class="chip chip-dark">
+              {course.extensions.find((e) => e.slug === stage.extension)?.title || stage.extension}
+            </span>
+          )}
+        </div>
+
+        <div class="mode-controls">
+          <span class="mode-status" id="mode-status" aria-live="polite" hidden></span>
+          <div class="mode-switch" role="group" aria-label="Explanation depth">
+            <button type="button" class="mode-btn" data-mode="guided" aria-pressed="true" title="Show full concepts, step-by-step, and common mistakes">Guided</button>
+            <button type="button" class="mode-btn" data-mode="standard" aria-pressed="false" title="Hide common mistakes; keep task, concepts, steps, and try-it visible">Standard</button>
+            <button type="button" class="mode-btn" data-mode="spec" aria-pressed="false" title="Show task, wire specs, and examples only — ideal for experienced devs">Spec</button>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="stage-title">{stage.title}</h1>
+
+      {stage.conceptSlugs.length > 0 && (
+        <div class="concept-row">
+          <span class="concept-label">Concepts:</span>
+          {stage.conceptSlugs.map((c) => (
+            <a href={`/concepts/${c.slug}`} class="concept-pill" title={`See all stages covering ${c.label}`}>
+              {c.label}
+            </a>
+          ))}
+        </div>
+      )}
+
+      <!-- Quick local test strip -->
+      <div class="test-strip">
+        <div class="ts-info">
+          <strong>Verify in your IDE terminal</strong>
+          <span>Test file: <code>tests/{stage.test}</code></span>
+        </div>
+        <div class="ts-actions">
+          <div class="cmd-box ts-cmd">
+            <code>python tester.py {stage.order}</code>
+            <button type="button" class="copy-inline" data-copy={`python tester.py ${stage.order}`}>Copy</button>
+          </div>
+          <div class="ts-pills">
+            <button type="button" class="mini-pill" data-copy={`python tester.py --watch ${stage.order}`} title="Auto-rerun tests on every save">--watch</button>
+            <button type="button" class="mini-pill" data-copy={`python tester.py --hint ${stage.order}`} title="Show progressive hint offline in your terminal">--hint</button>
+            <button type="button" class="mini-pill mini-pill-mint" id="socratic-btn" data-copy={socraticPrompt} title="Copy a Socratic tutor prompt for your AI assistant without spoiling the answer">
+              Copy Socratic AI prompt
+            </button>
+            <button type="button" class="mini-pill" id="review-btn" data-copy={reviewPrompt} title="After passing tester.py, copy a strict staff-engineer review prompt to stress-test your code">
+              Copy AI review prompt
+            </button>
+            <button type="button" class="mini-pill" id="pin-active-btn" title="Pin this stage to your Continue banner on /catalog">
+              Pin active
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {lab && (
+        <a href={lab.href} class="lab-callout">
+          <div>
+            <strong>Interactive Lab: {lab.label}</strong>
+            <span>{lab.description}</span>
+          </div>
+          <span class="lab-go">Open lab →</span>
+        </a>
+      )}
+
+      <!-- Stage guide prose -->
+      <div class="prose stage-prose" id="stage-prose" set:html={stage.bodyHtml} />
+
+      <!-- Optional self-check retrieval quiz -->
+      {stage.check && (
+        <section class="quiz-section" id="quiz-section" aria-label="Quick understanding check">
+          <div class="quiz-head">
+            <span class="chip chip-primary">Quick check</span>
+            <h2>Verify your mental model</h2>
+          </div>
+          <p class="quiz-q">{stage.check.question}</p>
+          <div class="quiz-opts" id="quiz-opts">
+            {stage.check.options.map((opt, idx) => (
+              <button type="button" class="quiz-opt" data-opt-idx={idx}>
+                <span class="quiz-letter">{String.fromCharCode(65 + idx)}</span>
+                <span>{opt}</span>
+              </button>
+            ))}
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+        </section>
+      )}
+
+      <!-- Progressive hints -->
+      {stage.hintsHtml.length > 0 && (
+        <section class="hints-section" aria-label="Progressive hints">
+          <div class="hints-head">
+            <div>
+              <h2>Stuck? Hints</h2>
+              <p class="muted">Reveal one hint at a time so you stay in control of the puzzle.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="reveal-hint-btn">
+              Reveal hint 1 of {stage.hintsHtml.length}
+            </button>
+          </div>
+          <div class="hints-list">
+            {stage.hintsHtml.map((html, i) => (
+              <details class="hint-card" data-hint-idx={i} hidden={i > 0}>
+                <summary>Hint {i + 1}</summary>
+                <div class="prose hint-body" set:html={html} />
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Gated Reference Solution Viewer -->
+      {course.refFiles.length > 0 && (
+        <section class="ref-section" aria-label="Reference implementation">
+          <div class="ref-head">
+            <div>
+              <h2>Reference solution</h2>
+              <p class="muted">
+                Compare your design against the idiomatic working implementation in Python after passing — or unlock if you are completely blocked.
+              </p>
+              {stage.order < course.stages.length && (
+                <p class="ref-spoiler-note">
+                  <strong>Heads up:</strong> this drawer loads the <strong>final stage {course.stages.length}</strong> implementation. Peeking early may reveal later stages' architecture.
+                </p>
+              )}
+            </div>
+            <button type="button" class="btn btn-outline" id="ref-toggle-btn">
+              Unlock reference code
+            </button>
+          </div>
+          <div class="ref-status" id="ref-status" hidden></div>
+          <div class="ref-viewer" id="ref-viewer" hidden>
+            <div class="ref-checklist">
+              <strong>Compare &amp; learn (don't copy-paste):</strong>
+              <span>1. How does boundary/error handling differ from yours?</span>
+              <span>2. Which invariant stops malformed inputs or races?</span>
+              <span>3. Close this drawer and refactor <em>your</em> code from memory.</span>
+            </div>
+            <div class="ref-tabs" id="ref-tabs"></div>
+            <div class="ref-code-shell">
+              <div class="ref-code-bar">
+                <span id="ref-active-file" class="ref-file-label">app/main.py</span>
+                <button type="button" class="copy-inline" id="ref-copy-btn">Copy file</button>
+              </div>
+              <div class="ref-code-wrap" id="ref-code-wrap">
+                <pre class="ref-pre"><code id="ref-code"></code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <!-- Local scratch notes -->
+      <section class="notes-section" aria-label="Personal notes">
+        <div class="notes-head">
+          <h2>Personal notes</h2>
+          <span id="note-saved" class="note-saved">Saved locally in browser</span>
+        </div>
+        <textarea
+          id="stage-note"
+          rows="4"
+          aria-label="Personal notes for this stage"
+          placeholder="Jot down what tripped you up, byte offsets, edge cases, or ideas to revisit..."
+        ></textarea>
+      </section>
+
+      <!-- Completion celebration toast -->
+      <div class="celebrate-bar" id="celebrate-bar" hidden>
+        <div>
+          <strong>Stage {stage.order} complete.</strong>
+          <span>Compare your code with the reference solution above, or jump straight into the next stage.</span>
+        </div>
+        {next && (
+          <a href={`/courses/${course.slug}/stages/${next.slug}`} class="btn btn-primary-sm">
+            Continue to Stage {next.order} →
+          </a>
+        )}
+      </div>
+
+      <!-- Completion action bar -->
+      <div class="done-bar">
+        <button type="button" id="toggle-done-btn" class="btn btn-green">
+          Mark Stage {stage.order} Complete
+        </button>
+        <div class="pager">
+          {prev ? (
+            <a href={`/courses/${course.slug}/stages/${prev.slug}`} class="btn btn-outline" id="prev-stage-btn">
+              ← Stage {prev.order}
+            </a>
+          ) : (
+            <a href={`/courses/${course.slug}`} class="btn btn-outline" id="prev-stage-btn">← Overview</a>
+          )}
+          {next ? (
+            <a href={`/courses/${course.slug}/stages/${next.slug}`} class="btn btn-primary" id="next-stage-btn">
+              Next: Stage {next.order} →
+            </a>
+          ) : (
+            <a href="/progress" class="btn btn-primary" id="next-stage-btn">View Progress →</a>
+          )}
+        </div>
+      </div>
+
+      <p class="kbd-legend">
+        Shortcuts: <kbd>j</kbd> next · <kbd>k</kbd> prev · <kbd>h</kbd> next hint · <kbd>m</kbd> mark done · <kbd>n</kbd> notes
+      </p>
+    </article>
+  </div>
+
+  <script
+    is:inline
+    define:vars={{
+      courseSlug: course.slug,
+      stageId: stage.id,
+      stageOrder: stage.order,
+      totalStages: course.stages.length,
+      totalHints: stage.hintsHtml.length,
+      prevHref: prev ? `/courses/${course.slug}/stages/${prev.slug}` : `/courses/${course.slug}`,
+      nextHref: next ? `/courses/${course.slug}/stages/${next.slug}` : '',
+      preferredRefFiles: stage.ref_files || [],
+      quizData: stage.check || null,
+    }}
+  >
+    const articleEl = document.getElementById('stage-article');
+    const doneBtn = document.getElementById('toggle-done-btn');
+    const noteEl = document.getElementById('stage-note');
+    const noteSaved = document.getElementById('note-saved');
+    const revealBtn = document.getElementById('reveal-hint-btn');
+    const sbToggle = document.getElementById('sb-mobile-toggle');
+    const sb = document.getElementById('stage-sidebar');
+    const pinBtn = document.getElementById('pin-active-btn');
+    const celebrateBar = document.getElementById('celebrate-bar');
+
+    // Passive visit does NOT overwrite active progress resume pointer
+    if (window.CraftPy) {
+      window.CraftPy.touch(courseSlug, stageId, { order: stageOrder });
+    }
+
+    // Tag prose sections so Guided / Standard / Spec mode cleanly hides extra scaffolding
+    // (supports both H2 sections and nested H3 "What you need to know" blocks used by interpreter)
+    (function classifyProse() {
+      const prose = document.getElementById('stage-prose');
+      if (!prose) return;
+      const children = Array.from(prose.children);
+      let currentSec = null;
+      let currentLevel = 0;
+      const h2TagMap = [
+        [/^what you need to know/i, 'concepts'],
+        [/^(how .+ works|why .+|note on .+|intuition|what is .+|what gzip is|what can go wrong|anatomy of .+|persistent connections|how closing works|reading command-line arguments|a word on security|the entire core|message order matters|progressive disclosure|context isolation diagram|watch the indexing|the self-healing loop|handling failures cleanly|important:|numerical stability|loading f32|the two headers|list-valued headers|rollout workflow|security trade-off|mentor notes|going further|looking ahead|tie-breaking rule|tracing an example|handling invalid utf-8|gpt-2's regex|how this compares|think before you code|chapter primer|extension overview|pipeline|request flow|how it fits together)/i, 'concepts'],
+        [/^step by step/i, 'steps'],
+        [/^common mistakes/i, 'mistakes'],
+        [/^try it yourself/i, 'try'],
+      ];
+      children.forEach((node) => {
+        if (node.tagName === 'H2') {
+          const text = node.textContent.trim();
+          const hit = h2TagMap.find(([re]) => re.test(text));
+          currentSec = document.createElement('div');
+          currentSec.className = 'prose-sec';
+          currentSec.dataset.sec = hit ? hit[1] : 'core';
+          currentLevel = 2;
+          prose.insertBefore(currentSec, node);
+          currentSec.appendChild(node);
+        } else if (node.tagName === 'H3' && /^what you need to know/i.test(node.textContent.trim())) {
+          currentSec = document.createElement('div');
+          currentSec.className = 'prose-sec';
+          currentSec.dataset.sec = 'concepts';
+          currentLevel = 3;
+          prose.insertBefore(currentSec, node);
+          currentSec.appendChild(node);
+        } else if (node.tagName === 'H3' && currentLevel === 3) {
+          // Stop the nested H3 concepts wrapper before the next sibling H3
+          currentSec = document.createElement('div');
+          currentSec.className = 'prose-sec';
+          currentSec.dataset.sec = 'core';
+          currentLevel = 3;
+          prose.insertBefore(currentSec, node);
+          currentSec.appendChild(node);
+        } else if (currentSec) {
+          currentSec.appendChild(node);
+        }
+      });
+    })();
+
+    // Support mode toggle
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const modeStatus = document.getElementById('mode-status');
+    function countHiddenForMode(mode) {
+      if (mode === 'guided') return 0;
+      const hidden = mode === 'standard' ? ['mistakes'] : ['mistakes', 'steps', 'concepts'];
+      return hidden.reduce((sum, key) => sum + document.querySelectorAll(`.prose-sec[data-sec="${key}"]`).length, 0);
+    }
+    function applyMode(mode) {
+      if (articleEl) articleEl.dataset.supportMode = mode;
+      modeBtns.forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+      });
+      if (modeStatus) {
+        const n = countHiddenForMode(mode);
+        if (mode === 'guided') {
+          modeStatus.hidden = true;
+          modeStatus.textContent = '';
+        } else {
+          modeStatus.hidden = false;
+          modeStatus.textContent = n > 0 ? `${n} section${n === 1 ? '' : 's'} hidden` : 'All sections visible';
+        }
+      }
+    }
+    if (window.CraftPy) {
+      applyMode(window.CraftPy.getSupportMode());
+    }
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const m = b.dataset.mode;
+        applyMode(m);
+        if (window.CraftPy) window.CraftPy.setSupportMode(m);
+      });
+    });
+
+    function syncProgress() {
+      if (!window.CraftPy) return;
+      const state = window.CraftPy.load();
+      const map = state.completed[courseSlug] || {};
+      const done = Boolean(map[stageId]);
+      const count = Object.keys(map).length;
+
+      document.querySelectorAll('[data-sb-id]').forEach((li) => {
+        li.classList.toggle('is-done', Boolean(map[li.getAttribute('data-sb-id')]));
+      });
+
+      const pct = totalStages ? Math.round((count / totalStages) * 100) : 0;
+      const t = document.getElementById('sb-prog-text');
+      const f = document.getElementById('sb-fill');
+      if (t) t.textContent = `${count} / ${totalStages} done`;
+      if (f) f.style.width = `${pct}%`;
+
+      if (doneBtn) {
+        doneBtn.textContent = done ? `✓ Stage ${stageOrder} Completed` : `Mark Stage ${stageOrder} Complete`;
+        doneBtn.classList.toggle('is-completed', done);
+      }
+
+      if (pinBtn) {
+        const isPinned = state.last && state.last.courseSlug === courseSlug && state.last.stageId === stageId;
+        pinBtn.textContent = isPinned ? '✓ Pinned active' : 'Pin active';
+      }
+    }
+
+    if (doneBtn) {
+      doneBtn.addEventListener('click', () => {
+        const nowDone = !window.CraftPy.isDone(courseSlug, stageId);
+        window.CraftPy.setDone(courseSlug, stageId, nowDone, { order: stageOrder });
+        if (celebrateBar) celebrateBar.hidden = !nowDone;
+        syncProgress();
+      });
+    }
+
+    if (pinBtn) {
+      pinBtn.addEventListener('click', () => {
+        window.CraftPy.pinActive(courseSlug, stageId, { order: stageOrder });
+        syncProgress();
+      });
+    }
+
+    // Personal notes autosave
+    if (noteEl && window.CraftPy) {
+      noteEl.value = window.CraftPy.getNote(courseSlug, stageId);
+      let timer;
+      noteEl.addEventListener('input', () => {
+        if (noteSaved) noteSaved.textContent = 'Saving...';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          window.CraftPy.setNote(courseSlug, stageId, noteEl.value, { order: stageOrder });
+          if (noteSaved) noteSaved.textContent = 'Saved locally';
+        }, 300);
+      });
+    }
+
+    // Progressive hints reveal + usage tracking
+    let shownHints = 1;
+    const hintCards = Array.from(document.querySelectorAll('[data-hint-idx]'));
+    function updateRevealBtn() {
+      if (!revealBtn) return;
+      if (totalHints === 0) {
+        revealBtn.hidden = true;
+      } else if (shownHints === 1 && hintCards[0] && !hintCards[0].open) {
+        revealBtn.textContent = totalHints === 1 ? 'Show hint 1' : `Show hint 1 of ${totalHints}`;
+        revealBtn.disabled = false;
+      } else if (totalHints <= 1) {
+        revealBtn.hidden = true;
+      } else if (shownHints >= totalHints) {
+        revealBtn.textContent = 'All hints shown';
+        revealBtn.disabled = true;
+      } else {
+        revealBtn.textContent = `Reveal hint ${shownHints + 1} of ${totalHints}`;
+        revealBtn.disabled = false;
+      }
+    }
+    function revealNextHint() {
+      if (hintCards.length === 0) return;
+      if (shownHints === 1 && !hintCards[0].open) {
+        hintCards[0].open = true;
+        if (window.CraftPy) window.CraftPy.recordHintUsed(courseSlug, stageId, 1);
+        updateRevealBtn();
+        return;
+      }
+      if (shownHints < hintCards.length) {
+        hintCards[shownHints].hidden = false;
+        hintCards[shownHints].open = true;
+        shownHints++;
+        if (window.CraftPy) window.CraftPy.recordHintUsed(courseSlug, stageId, shownHints);
+        updateRevealBtn();
+      }
+    }
+    if (hintCards[0]) {
+      hintCards[0].addEventListener('toggle', () => {
+        if (hintCards[0].open && window.CraftPy) {
+          window.CraftPy.recordHintUsed(courseSlug, stageId, 1);
+        }
+        updateRevealBtn();
+      });
+    }
+    if (revealBtn) {
+      updateRevealBtn();
+      revealBtn.addEventListener('click', revealNextHint);
+    }
+
+    // Quick understanding check quiz
+    if (quizData) {
+      const optsWrap = document.getElementById('quiz-opts');
+      const fb = document.getElementById('quiz-feedback');
+      const buttons = optsWrap ? Array.from(optsWrap.querySelectorAll('.quiz-opt')) : [];
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = Number(btn.dataset.optIdx);
+          const correct = picked === quizData.answer;
+          buttons.forEach((b) => b.classList.remove('is-correct', 'is-wrong'));
+          btn.classList.add(correct ? 'is-correct' : 'is-wrong');
+          if (!correct && buttons[quizData.answer]) {
+            buttons[quizData.answer].classList.add('is-correct');
+          }
+          if (fb) {
+            fb.hidden = false;
+            fb.className = 'quiz-feedback ' + (correct ? 'ok' : 'no');
+            fb.textContent = (correct ? 'Correct — ' : 'Not quite — ') + (quizData.explanation || '');
+          }
+          if (correct && window.CraftPy) {
+            window.CraftPy.recordQuizPassed(courseSlug, stageId);
+          }
+        });
+      });
+    }
+
+    // Gated Reference Solution Drawer (lazy-loads /reference/<slug>.json)
+    const refToggleBtn = document.getElementById('ref-toggle-btn');
+    const refViewer = document.getElementById('ref-viewer');
+    const refTabs = document.getElementById('ref-tabs');
+    const refCodeWrap = document.getElementById('ref-code-wrap');
+    const refCode = document.getElementById('ref-code');
+    const refActiveFile = document.getElementById('ref-active-file');
+    const refCopyBtn = document.getElementById('ref-copy-btn');
+    const refStatus = document.getElementById('ref-status');
+    let refData = null;
+    let activeRefContent = '';
+
+    function renderRefFile(file) {
+      activeRefContent = file.content;
+      if (refActiveFile) refActiveFile.textContent = `${file.path} (${file.lines} lines)`;
+      if (file.html && refCodeWrap) {
+        refCodeWrap.innerHTML = file.html;
+      } else if (refCode) {
+        refCode.textContent = file.content;
+      }
+      if (refTabs) {
+        refTabs.querySelectorAll('.ref-tab').forEach((t) => {
+          t.classList.toggle('active', t.dataset.path === file.path);
+        });
+      }
+    }
+
+    async function loadReference() {
+      if (refData) return refData;
+      if (refStatus) {
+        refStatus.hidden = false;
+        refStatus.textContent = 'Loading reference files...';
+      }
+      const res = await fetch(`/reference/${courseSlug}.json`);
+      if (!res.ok) throw new Error('Could not load reference code');
+      refData = await res.json();
+      if (refStatus) refStatus.hidden = true;
+      const files = refData.files || [];
+      if (refTabs) {
+        refTabs.innerHTML = '';
+        files.forEach((f) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ref-tab';
+          btn.dataset.path = f.path;
+          btn.textContent = f.path.replace(/^app\//, '');
+          btn.addEventListener('click', () => renderRefFile(f));
+          refTabs.appendChild(btn);
+        });
+      }
+      const preferred =
+        files.find((f) => preferredRefFiles.includes(f.path)) ||
+        files.find((f) => f.path === 'app/main.py') ||
+        files[0];
+      if (preferred) renderRefFile(preferred);
+      return refData;
+    }
+
+    if (refToggleBtn && refViewer) {
+      const updateRefBtn = () => {
+        if (!refViewer.hidden) {
+          refToggleBtn.textContent = 'Hide reference code';
+        } else if (window.CraftPy && (window.CraftPy.isDone(courseSlug, stageId) || window.CraftPy.isRefRevealed(courseSlug, stageId))) {
+          refToggleBtn.textContent = 'View reference code';
+        } else {
+          refToggleBtn.textContent = 'Unlock reference code';
+        }
+      };
+      updateRefBtn();
+      refToggleBtn.addEventListener('click', async () => {
+        if (!refViewer.hidden) {
+          refViewer.hidden = true;
+          updateRefBtn();
+          return;
+        }
+        const alreadyAllowed =
+          window.CraftPy &&
+          (window.CraftPy.isDone(courseSlug, stageId) || window.CraftPy.isRefRevealed(courseSlug, stageId));
+        if (!alreadyAllowed) {
+          const allHintCards = Array.from(document.querySelectorAll('.hint-card'));
+          const hintsAvailable = allHintCards.some((card) => card.hidden || !card.open);
+          const action = window.CraftPyConfirm
+            ? await window.CraftPyConfirm({
+                kicker: stageOrder < totalStages ? `Final stage ${totalStages} code` : 'Reference solution',
+                title: 'Unlock the reference solution?',
+                message: 'Compare after trying it yourself — peeking at the full completed code too early can spoil the best "aha" moments.',
+                note: hintsAvailable
+                  ? 'Tip: Try revealing the next progressive hint first so you still solve the core invariant yourself.'
+                  : 'Use the checklist inside to compare invariants, then close it and refactor your own code.',
+                altLabel: hintsAvailable ? 'Show next hint' : '',
+                confirmLabel: 'Unlock anyway',
+                cancelLabel: 'Keep coding',
+              })
+            : 'confirm';
+          if (action === 'alt') {
+            revealNextHint();
+            const hs = document.querySelector('.hints-section');
+            if (hs && hs.scrollIntoView) hs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          if (action !== 'confirm') return;
+        }
+        try {
+          await loadReference();
+          if (window.CraftPy) window.CraftPy.recordRefRevealed(courseSlug, stageId);
+          refViewer.hidden = false;
+          updateRefBtn();
+          if (window.CraftPyToast) window.CraftPyToast('Reference code unlocked.', 'default');
+        } catch (err) {
+          if (refStatus) {
+            refStatus.hidden = false;
+            refStatus.textContent = err.message;
+          }
+          if (window.CraftPyToast) window.CraftPyToast('Could not load reference code.', 'error');
+        }
+      });
+      if (refCopyBtn) {
+        refCopyBtn.addEventListener('click', () => {
+          if (window.CraftPyCopy && activeRefContent) {
+            window.CraftPyCopy(activeRefContent, refCopyBtn, 'Copy file');
+          }
+        });
+      }
+      window.addEventListener('craftpy:progress', updateRefBtn);
+    }
+
+    // Mobile sidebar drawer (close on outside click or Escape)
+    if (sbToggle && sb) {
+      sbToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sb.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (sb.classList.contains('open') && !sb.contains(e.target) && e.target !== sbToggle) {
+          sb.classList.remove('open');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sb.classList.contains('open')) {
+          sb.classList.remove('open');
+          sbToggle.focus();
+        }
+      });
+    }
+
+    // Keyboard shortcuts (ignore while typing or while any modal dialog is open)
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      const target = e.target;
+      const tag = (target && target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
+      if (e.key === 'j' && nextHref) {
+        window.location.href = nextHref;
+      } else if (e.key === 'k' && prevHref) {
+        window.location.href = prevHref;
+      } else if (e.key === 'h') {
+        revealNextHint();
+      } else if (e.key === 'm' && doneBtn) {
+        doneBtn.click();
+      } else if (e.key === 'n' && noteEl) {
+        e.preventDefault();
+        noteEl.focus();
+      }
+    });
+
+    syncProgress();
+    window.addEventListener('craftpy:progress', syncProgress);
+  </script>
+</Base>
+
+<style>
+  .stage-shell {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    min-height: calc(100vh - 68px);
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .stage-shell > * { min-width: 0; }
+  .stage-sidebar {
+    background: var(--canvas-mint);
+    border-right: 1px solid var(--hairline);
+    padding: 20px 16px 32px;
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+  .sb-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    margin-bottom: 16px;
+  }
+  .sb-course { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+  .sb-course:hover span:last-child { text-decoration: underline; }
+  .sb-back { color: var(--muted); font-size: 1rem; }
+  .sb-prog-text { font-size: 12.5px; font-weight: 600; color: #2b332f; margin-bottom: 5px; }
+  .sb-bar { height: 7px; background: var(--canvas); border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 999px; overflow: hidden; }
+  .sb-fill { height: 100%; background: var(--primary); }
+  .sb-dl { width: 100%; min-height: 38px; padding: 8px 14px; font-size: 14px; }
+  .sb-lab-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: center;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+  }
+  .sb-lab-link:hover { border-color: var(--ink); }
+
+  .sb-group { margin-bottom: 18px; }
+  .sb-group-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 0 8px 6px;
+  }
+  .sb-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sb-nav li a {
+    display: grid;
+    grid-template-columns: 14px 26px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #262e2a;
+    line-height: 1.3;
+  }
+  .sb-nav li a:hover { background: rgba(255, 255, 255, 0.7); }
+  .sb-nav li.current a {
+    background: var(--canvas);
+    color: var(--ink);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .sb-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1.8px solid #86909c;
+    background: transparent;
+  }
+  .sb-nav li.is-done .sb-dot { background: var(--primary); border-color: var(--ink); }
+  .sb-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .stage-main { padding: 36px 52px 72px; max-width: 900px; width: 100%; }
+  .stage-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sb-mobile-toggle { display: none; }
+  .top-meta { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .mode-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mode-status {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-full);
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: var(--r-full);
+    cursor: pointer;
+  }
+  .mode-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+
+  /* Support mode visibility controls */
+  :global(.stage-main[data-support-mode='standard'] .prose-sec[data-sec='mistakes']) { display: none; }
+  :global(.stage-main[data-support-mode='spec'] .prose-sec[data-sec='mistakes']),
+  :global(.stage-main[data-support-mode='spec'] .prose-sec[data-sec='steps']),
+  :global(.stage-main[data-support-mode='spec'] .prose-sec[data-sec='concepts']) { display: none; }
+
+  .stage-title { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
+  .concept-row { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .concept-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .concept-pill {
+    font-size: 12.5px;
+    font-weight: 500;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 3px 10px;
+    color: var(--ink);
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .concept-pill:hover { background: var(--canvas-mint); border-color: var(--ink); }
+
+  .test-strip {
+    margin: 24px 0 18px;
+    background: var(--canvas-mint);
+    border: 1px solid var(--ink);
+    border-radius: var(--r-md);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ts-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; }
+  .ts-info code { font-family: var(--font-mono); font-size: 0.9em; background: var(--canvas); padding: 1px 6px; border-radius: 5px; }
+  .ts-actions { display: flex; flex-direction: column; gap: 10px; }
+  .ts-cmd { width: 100%; }
+  .ts-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .mini-pill {
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: var(--r-full);
+    border: 1px solid var(--ink);
+    background: var(--canvas);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .mini-pill:hover { background: var(--surface-soft); }
+  .mini-pill-mint { background: var(--primary); }
+  .mini-pill-mint:hover { background: var(--primary-hover); }
+
+  .lab-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 26px;
+    padding: 12px 16px;
+    border: 1px solid var(--hairline);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--r-sm);
+    background: var(--surface-soft);
+    font-size: 14px;
+  }
+  .lab-callout:hover { border-color: var(--ink); background: var(--canvas-mint); }
+  .lab-callout div { display: flex; flex-direction: column; gap: 2px; }
+  .lab-callout span { color: var(--muted); font-size: 13px; }
+  .lab-go { font-weight: 700; white-space: nowrap; }
+
+  .quiz-section {
+    margin-top: 38px;
+    padding: 22px;
+    border: 1px solid var(--ink);
+    border-radius: var(--r-lg);
+    background: var(--canvas-mint);
+  }
+  .quiz-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .quiz-head h2 { font-size: 1.45rem; }
+  .quiz-q { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--hairline);
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .quiz-opt:hover { border-color: var(--ink); }
+  .quiz-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .quiz-opt.is-correct { background: #d4fceb; border-color: #0a6847; }
+  .quiz-opt.is-correct .quiz-letter { background: var(--primary); border-color: var(--ink); }
+  .quiz-opt.is-wrong { background: #feeceb; border-color: #b42318; }
+  .quiz-feedback { margin-top: 12px; padding: 11px 14px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; }
+  .quiz-feedback.ok { background: var(--canvas); border: 1px solid #0a6847; color: #0a6847; }
+  .quiz-feedback.no { background: var(--canvas); border: 1px solid #b42318; color: #8a1f16; }
+
+  .hints-section, .ref-section, .notes-section {
+    margin-top: 38px;
+    padding-top: 26px;
+    border-top: 1px solid var(--hairline);
+  }
+  .hints-head, .ref-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .hints-head h2, .ref-head h2 { font-size: 1.55rem; }
+  .hints-head p, .ref-head p { font-size: 14.5px; max-width: 560px; }
+  .ref-spoiler-note {
+    margin-top: 8px;
+    display: inline-block;
+    font-size: 12.5px;
+    color: #5a3d00;
+    background: #fff8e6;
+    border: 1px solid #e0be66;
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+  .hints-list { display: flex; flex-direction: column; gap: 10px; }
+  .hint-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 14px 18px;
+  }
+  .hint-card[open] { background: var(--canvas-mint); border-color: var(--ink); }
+  .hint-card summary { font-weight: 600; cursor: pointer; font-size: 15px; }
+  .hint-body { margin-top: 12px; font-size: 15px; }
+
+  .ref-status { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  .ref-viewer {
+    border: 1px solid var(--ink);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: #0d1110;
+  }
+  .ref-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 12px;
+    background: #171d1b;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  :global(.ref-tab) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: transparent;
+    color: #c8d3ce;
+    cursor: pointer;
+  }
+  :global(.ref-tab.active) {
+    background: var(--primary);
+    color: var(--ink);
+    border-color: var(--primary);
+  }
+  .ref-code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: #121715;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #c8d3ce;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .ref-code-bar .copy-inline {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .ref-checklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 14px;
+    background: var(--canvas-mint);
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.4;
+    border-bottom: 1px solid var(--ink);
+  }
+  .ref-checklist strong { font-weight: 700; }
+  .ref-code-wrap {
+    max-height: 460px;
+    overflow: auto;
+    background: #0d1117;
+  }
+  .ref-code-wrap :global(pre) {
+    margin: 0 !important;
+    padding: 16px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background: transparent !important;
+    overflow: visible;
+  }
+  .ref-pre {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    max-height: 460px;
+    color: #f3f7f4;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .notes-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .notes-head h2 { font-size: 1.45rem; }
+  .note-saved { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  #stage-note {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--canvas);
+    color: var(--ink);
+    resize: vertical;
+  }
+  #stage-note:focus { border-color: var(--ink); outline: none; }
+
+  .celebrate-bar {
+    margin-top: 26px;
+    padding: 14px 18px;
+    background: var(--canvas-mint);
+    border: 1px solid var(--ink);
+    border-radius: var(--r-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14.5px;
+  }
+  .celebrate-bar div { display: flex; flex-direction: column; gap: 2px; }
+  .celebrate-bar span { font-size: 13px; color: #2f3833; }
+
+  .done-bar {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  #toggle-done-btn.is-completed { background: var(--canvas-mint); color: var(--ink); border-color: var(--ink); }
+  .pager { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .kbd-legend {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .kbd-legend kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: 5px;
+    padding: 1px 6px;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .stage-shell { grid-template-columns: 1fr; }
+    .sb-mobile-toggle { display: inline-flex; }
+    .stage-sidebar {
+      display: none;
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .stage-sidebar.open { display: block; }
+    .stage-main { padding: 24px 18px 56px; }
+  }
+</style>

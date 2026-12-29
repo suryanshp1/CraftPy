@@ -1,0 +1,550 @@
+---
+import Base from '../layouts/Base.astro';
+import Ticker from '../components/Ticker.astro';
+import CourseCard from '../components/CourseCard.astro';
+import { getAllCourses } from '../lib/catalog';
+
+const courses = getAllCourses();
+const totalStages = courses.reduce((sum, c) => sum + c.stages.length, 0);
+const totalHours = courses.reduce((sum, c) => sum + c.estimated_hours, 0);
+const featured = courses.slice(0, 6);
+
+const faqs = [
+  {
+    q: 'Do I need to create an account or connect GitHub?',
+    a: 'No. There is no sign-up, login, or backend server. Your completed stages and personal notes are saved in your browser localStorage, and you can export or import a JSON backup anytime.',
+  },
+  {
+    q: 'How is this different from just reading a tutorial?',
+    a: 'Every project comes with a downloadable IDE-ready starter folder and a real pytest-based tester.py. You write code in app/main.py, run python tester.py, read the exact failure output, and keep earlier stages passing as you grow the program.',
+  },
+  {
+    q: 'Is Python enough to build Redis, Git, SQLite, and an LLM engine?',
+    a: 'Yes. Python lets you focus on the protocol, data structure, and algorithm instead of fighting manual memory management or build toolchains. All projects stick to Python 3.10+ (standard library wherever possible) so you understand every byte.',
+  },
+  {
+    q: 'Can I work completely offline?',
+    a: 'Yes. Once you download a starter ZIP, the project, tester.py, and all pytest fixtures run offline on macOS, Windows, and Linux.',
+  },
+  {
+    q: 'What if I am a beginner and get stuck on a stage?',
+    a: 'Every stage separates the goal, what you need to know, step-by-step instructions, manual try-it-yourself commands, and common mistakes. Below that are progressive hints you can unlock one at a time without spoiling the entire answer.',
+  },
+];
+---
+
+<Base title="CraftPy — Build real systems in Python, inside your IDE">
+  <!-- 1. Mint Hero Band -->
+  <section class="band band-mint hero-band">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1>
+          Build <span class="mint-mark">real tools</span> in Python.<br />
+          Right inside your IDE.
+        </h1>
+        <p class="lead hero-lead">
+          {courses.length} guided "Build your own" projects — HTTP server, Git, Redis, SQLite,
+          Shell, Kafka, DNS, AI coding agent, and more. Download a starter ZIP, code stage by stage
+          in Python, and verify locally with <code>python tester.py</code>. No sign-up.
+        </p>
+        <div class="hero-cta">
+          <a href="/paths" class="btn btn-primary">Pick a learning path</a>
+          <a href="/catalog" class="btn btn-outline">Browse {courses.length} projects</a>
+          <a href="/labs" class="btn btn-outline">Interactive labs</a>
+        </div>
+        <div class="hero-meta">
+          <span><strong>Python 3.10+</strong> only</span>
+          <span aria-hidden="true">·</span>
+          <span><strong>Offline</strong> pytest harness</span>
+          <span aria-hidden="true">·</span>
+          <span><strong>Zero</strong> accounts</span>
+        </div>
+      </div>
+
+      <!-- Asymmetric floating product mockup card (DESIGN.md signature) -->
+      <div class="feature-card hero-mock" aria-label="Local IDE workflow preview">
+        <div class="mock-bar">
+          <span class="mock-dots" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="mock-title">byo-http-server-python — IDE</span>
+        </div>
+        <div class="mock-code">
+          <div class="mock-line"><span class="ln">1</span><span class="kw">import</span> socket</div>
+          <div class="mock-line"><span class="ln">2</span></div>
+          <div class="mock-line"><span class="ln">3</span><span class="kw">def</span> <span class="fn">main</span>():</div>
+          <div class="mock-line"><span class="ln">4</span>    srv = socket.create_server((<span class="str">"localhost"</span>, <span class="num">4221</span>))</div>
+          <div class="mock-line"><span class="ln">5</span>    conn, _ = srv.accept()</div>
+          <div class="mock-line"><span class="ln">6</span>    conn.sendall(<span class="str">b"HTTP/1.1 200 OK\r\n\r\n"</span>)</div>
+        </div>
+        <div class="mock-term">
+          <div class="term-cmd">$ python tester.py</div>
+          <div class="term-ok">✓ Stage  1 · Bind to a port <span class="dim">(0.1s)</span></div>
+          <div class="term-ok">✓ Stage  2 · Respond with 200 <span class="dim">(0.2s)</span></div>
+          <div class="term-next">→ Next: Stage 3 · Extract URL path</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Mint Stats Strip -->
+  <section class="stats-band">
+    <div class="container stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">{courses.length}</div>
+        <div class="stat-label">Complete Python projects from the catalog</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">{totalStages}</div>
+        <div class="stat-label">Hands-on stages with automated local tests</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">~{totalHours}h</div>
+        <div class="stat-label">Self-paced systems practice, offline-first</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Logins, paywalls, or cloud servers required</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Full-black scrolling ticker -->
+  <Ticker courses={courses} />
+
+  <!-- 4. White Catalog Showcase -->
+  <section class="band band-white">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Pick something real and build it from byte one</h2>
+          <p class="lead section-sub">
+            Start with the HTTP server if you are new to networking, or jump straight into Git,
+            SQLite, Redis, or an LLM inference engine.
+          </p>
+        </div>
+        <a href="/catalog" class="btn btn-outline">View all {courses.length} →</a>
+      </div>
+
+      <div class="course-grid">
+        {featured.map((course) => (
+          <CourseCard course={course} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Alternating Mint Feature Bands -->
+  <section class="band band-mint">
+    <div class="container split-row">
+      <div class="split-copy">
+        <h2>Real local workflow in your IDE</h2>
+        <p class="lead">
+          Every project downloads as a clean folder with starter code, tests, and ready-made
+          editor/debugger configs (<code>.vscode/launch.json</code>, <code>settings.json</code>)
+          already wired up. Run tests from any terminal or hit <strong>F5</strong> to debug with
+          breakpoints in compatible IDEs.
+        </p>
+        <ul class="clean-list">
+          <li>Works identically on macOS, Windows, and Linux</li>
+          <li>Standard-library Python keeps setup fast and transparent</li>
+          <li>Built-in <code>tester.py</code> saves passed stages in <code>.byo/progress.json</code></li>
+        </ul>
+        <a href="/setup" class="btn btn-primary">See 3-minute setup</a>
+      </div>
+
+      <div class="feature-card split-mock">
+        <div class="tree-head">PROJECT FOLDER</div>
+        <div class="tree-list">
+          <div class="tree-item"><span class="tree-dir">.vscode/</span> <span class="tree-note">F5 debugger &amp; pytest ready</span></div>
+          <div class="tree-item"><span class="tree-file">app/main.py</span> <span class="tree-note">the only file you need to edit</span></div>
+          <div class="tree-item"><span class="tree-file">tester.py</span> <span class="tree-note">runs current + regression tests</span></div>
+          <div class="tree-item"><span class="tree-dir">tests/</span> <span class="tree-note">readable Python test files</span></div>
+          <div class="tree-item"><span class="tree-file">README.md</span> <span class="tree-note">stage list &amp; exact commands</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-white">
+    <div class="container split-row split-reverse">
+      <div class="split-copy">
+        <h2>Mentor-grade guidance, never a wall of answers</h2>
+        <p class="lead">
+          Each stage teaches the underlying concept first, walks through the steps, gives you a
+          command to verify it yourself, warns about common mistakes, and hides hints behind
+          progressive toggles so you actually learn by struggling a little.
+        </p>
+        <a href="/courses/http-server/stages/01-bind-to-a-port" class="btn btn-primary">Preview Stage 1</a>
+      </div>
+
+      <div class="feature-card feature-card-flip split-mock">
+        <div class="hint-preview">
+          <div class="hp-row done"><span>1. Concept &amp; protocol overview</span><span class="chip chip-primary">Read</span></div>
+          <div class="hp-row"><span>2. Step-by-step build checklist</span><span class="chip chip-mint">Build</span></div>
+          <div class="hp-row"><span>3. Try it yourself in terminal</span><span class="chip chip-mint">Verify</span></div>
+          <div class="hp-row"><span>4. Progressive hints (reveal 1 at a time)</span><span class="chip chip-dark">Hint 1/3</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Full-black Philosophy Band -->
+  <section class="band band-dark">
+    <div class="container dark-quote">
+      <p class="quote-text">
+        “What I cannot create, I do not understand.”
+      </p>
+      <p class="quote-sub">
+        — Richard Feynman. Reading about TCP, B-trees, or attention heads fades in a week.
+        Debugging your own broken bytes until <code>python tester.py</code> turns green sticks.
+      </p>
+    </div>
+  </section>
+
+  <!-- 7. Mint FAQ Accordion -->
+  <section class="band band-mint">
+    <div class="container faq-wrap">
+      <h2>Questions before you start</h2>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Closing CTA Band with signature Mint Pill Button -->
+  <section class="band band-white cta-band">
+    <div class="container cta-inner">
+      <h2>Ready to build your first system from scratch?</h2>
+      <p class="lead">
+        Download the HTTP Server starter ZIP, open it in your IDE, and pass Stage 1 in ten minutes.
+      </p>
+      <div class="cta-actions">
+        <a href="/starters/http-server.zip" class="btn btn-green" download>Download HTTP Server ZIP</a>
+        <a href="/catalog" class="btn btn-outline">Browse all {courses.length} projects</a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    function hydrateCards() {
+      if (!window.CraftPy) return;
+      document.querySelectorAll('[data-course-card]').forEach((card) => {
+        const slug = card.getAttribute('data-course-card');
+        const total = Number(card.getAttribute('data-total-stages') || 0);
+        const done = window.CraftPy.courseDoneCount(slug);
+        const wrap = card.querySelector(`[data-progress-wrap="${slug}"]`);
+        const text = card.querySelector(`[data-progress-text="${slug}"]`);
+        const pct = card.querySelector(`[data-progress-pct="${slug}"]`);
+        const bar = card.querySelector(`[data-progress-bar="${slug}"]`);
+        const cta = card.querySelector(`[data-cta="${slug}"]`);
+        if (done > 0 && total > 0 && wrap) {
+          wrap.removeAttribute('hidden');
+          const p = Math.round((done / total) * 100);
+          if (text) text.textContent = `${done} / ${total} done`;
+          if (pct) pct.textContent = `${p}%`;
+          if (bar) bar.style.width = `${p}%`;
+          if (cta) cta.textContent = done >= total ? 'Review project' : 'Continue';
+        }
+      });
+    }
+    hydrateCards();
+    window.addEventListener('craftpy:progress', hydrateCards);
+  </script>
+</Base>
+
+<style>
+  .hero-band {
+    padding-top: 64px;
+    padding-bottom: 52px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-grid > *,
+  .split-row > * {
+    min-width: 0;
+  }
+  .hero-lead {
+    margin-top: 20px;
+    max-width: 560px;
+  }
+  .hero-lead code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--canvas);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+  .hero-cta {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-meta {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #2f3833;
+  }
+  .hero-mock {
+    padding: 18px;
+    background: var(--canvas);
+    border: 1px solid var(--ink);
+  }
+  .mock-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .mock-dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .mock-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--hairline);
+    border: 1px solid rgba(0, 0, 0, 0.18);
+  }
+  .mock-dots i:first-child {
+    background: var(--primary);
+  }
+  .mock-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mock-code {
+    background: #0d1110;
+    color: #eef5f0;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .mock-line {
+    white-space: pre;
+  }
+  .ln {
+    display: inline-block;
+    width: 22px;
+    color: #5b6962;
+    user-select: none;
+  }
+  .kw { color: #00f0a0; }
+  .fn { color: #9eefff; }
+  .str { color: #ffd479; }
+  .num { color: #ff9eb5; }
+  .mock-term {
+    margin-top: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .term-cmd { font-weight: 600; color: var(--ink); }
+  .term-ok { color: #0a6847; font-weight: 500; }
+  .term-ok .dim { color: var(--muted); }
+  .term-next { color: var(--ink); margin-top: 2px; }
+
+  .stats-band {
+    background: var(--canvas-mint);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 28px 0 40px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .stat-item {
+    border-left: 3px solid var(--primary);
+    padding-left: 16px;
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .stat-label {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #2f3833;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .section-sub {
+    margin-top: 10px;
+    max-width: 600px;
+  }
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .split-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .split-reverse .split-copy { order: 2; }
+  .split-copy .lead { margin-top: 14px; margin-bottom: 20px; }
+  .split-copy code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    padding: 1px 6px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  .clean-list {
+    margin: 0 0 26px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15.5px;
+    color: #222925;
+  }
+  .tree-head {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .tree-list { display: flex; flex-direction: column; gap: 10px; }
+  .tree-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--surface-soft);
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .tree-dir, .tree-file { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+  .tree-note { font-size: 13px; color: var(--muted); text-align: right; }
+  .hint-preview { display: flex; flex-direction: column; gap: 12px; }
+  .hp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    background: var(--canvas);
+  }
+  .hp-row.done { background: var(--canvas-mint); border-color: var(--ink); }
+
+  .dark-quote { text-align: center; max-width: 780px; }
+  .quote-text {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--on-dark);
+  }
+  .quote-sub {
+    margin-top: 18px;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: #d2dcd6;
+  }
+  .quote-sub code { font-family: var(--font-mono); color: var(--primary); font-size: 0.92em; }
+
+  .faq-wrap { max-width: 820px; }
+  .faq-wrap h2 { margin-bottom: 28px; }
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 18px 22px;
+  }
+  .faq-item[open] { border-color: var(--ink); }
+  .faq-item summary {
+    font-weight: 600;
+    font-size: 16.5px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; font-size: 22px; font-weight: 400; line-height: 1; }
+  .faq-item[open] summary::after { content: '−'; }
+  .faq-item p { margin-top: 12px; font-size: 15.5px; line-height: 1.6; color: #363f3b; }
+
+  .cta-band { border-top: 1px solid var(--hairline); }
+  .cta-inner { text-align: center; max-width: 720px; }
+  .cta-inner .lead { margin-top: 14px; }
+  .cta-actions {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 1024px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .course-grid { grid-template-columns: repeat(2, 1fr); }
+    .split-row { grid-template-columns: 1fr; gap: 32px; }
+    .split-reverse .split-copy { order: 0; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .course-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .hero-cta .btn, .cta-actions .btn { width: 100%; }
+  }
+</style>

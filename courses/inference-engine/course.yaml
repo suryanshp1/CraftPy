@@ -1,0 +1,57 @@
+slug: inference-engine
+title: Build your own Inference Engine
+short_name: Inference Engine
+tagline: Load real safetensors weights and run GPT-2 forward passes, sampling, and KV-cached decoding from scratch in pure Python.
+difficulty: hard
+status: early_access
+category: ai
+estimated_hours: 10
+order: 12
+description: |
+  Modern LLM runtimes like llama.cpp, vLLM, and Hugging Face Transformers look opaque until you
+  write every matrix multiply yourself. In this project you start from an empty Python file and
+  build a complete, mathematically authentic GPT-2 inference engine using only the Python
+  standard library — no PyTorch, no NumPy, no `safetensors` package.
+
+  You will parse real binary `.safetensors` files byte-for-byte, add token and positional
+  embeddings, implement causal scaled dot-product attention, split across multiple heads, wire
+  LayerNorm and residual connections into a full pre-norm transformer block with GELU, project
+  tied output logits, decode greedily and with seeded temperature/top-k sampling, add KV caching
+  to avoid redundant recomputation, and run end-to-end GPT-2 text generation.
+skills:
+  - Parsing binary `.safetensors` headers and IEEE-754 float32 tensor buffers
+  - Combining token and positional embeddings (`wte` + `wpe`)
+  - Computing numerically stable softmax and causal scaled dot-product attention
+  - Splitting, attending, concatenating, and projecting multi-head attention
+  - Implementing LayerNorm (population variance + epsilon) and residual streams
+  - Assembling a GPT-2 pre-norm transformer block with the GELU MLP
+  - Projecting tied `lm_head` logits and decoding greedily
+  - Implementing deterministic temperature + top-k inverse-CDF sampling
+  - Adding a per-layer KV cache and verifying exact equivalence to uncached decode
+  - Running end-to-end tiny GPT-2 text generation from a prompt and vocabulary
+prerequisites:
+  - Python basics — lists, loops, dictionaries, functions, CLI arguments
+  - Basic linear algebra — vectors, dot products, matrix multiplication, shapes
+  - Familiarity with binary data (`struct`) and JSON
+program: |
+  Your program runs as `python -m app.main <command> ...` with one subcommand per stage:
+  `inspect`, `embed`, `causal-attn`, `mha`, `residual`, `block`, `logits`, `greedy`, `sample`,
+  `kv-cache`, and `generate`. All commands emit JSON to stdout for exact floating-point checks.
+real_world: |
+  Production inference engines such as `llama.cpp`, `vLLM`, `SGLang`, and `TensorRT-LLM` run
+  the exact same mathematical pipeline you build here, accelerated with fused CUDA/Metal
+  kernels, quantized weights (INT4/FP8), FlashAttention tiling, PagedAttention for KV-cache
+  memory management, and continuous batching. After finishing this project, every line of
+  their architecture diagrams will feel concrete and familiar.
+extensions: []
+resources:
+  - title: Hugging Face — Safetensors format specification
+    url: https://huggingface.co/docs/safetensors/index
+  - title: Radford et al. (2019) — Language Models are Unsupervised Multitask Learners (GPT-2)
+    url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+  - title: Vaswani et al. (2017) — Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+  - title: Jay Alammar — The Illustrated GPT-2
+    url: https://jalammar.github.io/illustrated-gpt2/
+  - title: Python docs — struct
+    url: https://docs.python.org/3/library/struct.html

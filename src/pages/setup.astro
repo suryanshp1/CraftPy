@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="IDE Setup Guide — CraftPy">
+  <section class="band band-mint band-compact">
+    <div class="container">
+      <h1>Set up your IDE for Python</h1>
+      <p class="lead setup-sub">
+        Do this once. Every starter ZIP you download opens cleanly with the debugger, pytest, and
+        virtual environment already configured.
+      </p>
+    </div>
+  </section>
+
+  <section class="band band-white band-compact">
+    <div class="container setup-grid">
+      <div class="prose">
+        <h2>1. Check your Python version</h2>
+        <p>
+          You need <strong>Python 3.10 or newer</strong>. Open a terminal and run:
+        </p>
+        <pre><code>python3 --version   # macOS / Linux
+py --version        # Windows</code></pre>
+        <p>
+          If Python is missing, install it from
+          <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">python.org/downloads</a>.
+          On Windows, check <strong>"Add Python to PATH"</strong> during installation.
+        </p>
+
+        <h2>2. Install Python support in your IDE</h2>
+        <p>
+          Use any IDE or code editor you prefer with Python language and debugging support enabled.
+          If your IDE reads <code>.vscode/extensions.json</code>, opening any downloaded starter
+          folder will offer to install these recommended extensions automatically:
+        </p>
+        <ul>
+          <li><strong>Python</strong> (<code>ms-python.python</code>) — autocomplete, syntax checks, venv picker</li>
+          <li><strong>Python Debugger</strong> (<code>ms-python.debugpy</code>) — breakpoints and step-through debugging</li>
+        </ul>
+
+        <h2>3. Open a project starter folder</h2>
+        <p>
+          Download any project's <strong>Starter ZIP</strong>, unzip it, and open the folder in your
+          IDE (<em>File → Open Folder…</em> or open it from your terminal).
+        </p>
+
+        <h2>4. Create a virtual environment and install pytest</h2>
+        <p>Open your IDE's built-in terminal (or any system terminal) and run the commands for your OS:</p>
+        <h3>macOS / Linux</h3>
+        <pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt</code></pre>
+        <h3>Windows (PowerShell)</h3>
+        <pre><code>python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt</code></pre>
+        <blockquote>
+          Only <code>pytest</code> is installed for the test runner. Almost every project's code
+          uses Python's built-in standard library only.
+        </blockquote>
+
+        <h2 id="tester">5. The local feedback loop</h2>
+        <p>
+          Edit <code>app/main.py</code>, save, and run <code>python tester.py</code> in the
+          terminal. The tester runs progressive stage checks entirely offline:
+        </p>
+        <pre><code>python tester.py            # run your current stage (+ earlier stages)
+python tester.py 3          # run stage 3 (+ stages it builds on)
+python tester.py --only 3   # run only stage 3
+python tester.py --watch    # auto-rerun whenever you save a file in app/
+python tester.py --hint     # reveal the next progressive hint offline
+python tester.py --hint 3   # reveal the next hint for stage 3
+python tester.py --all      # run every stage in the project
+python tester.py --list     # show all stages, hints used, and status
+python tester.py -v         # verbose pytest traceback
+python tester.py --reset    # clear local .byo/progress.json</code></pre>
+        <p>
+          Finished a few stages? Drop <code>.byo/progress.json</code> onto the
+          <a href="/progress">My Progress</a> page to merge your passed stages, completion timestamps,
+          and hints used into the browser — zero cloud accounts required.
+        </p>
+
+        <h2>6. Debug with breakpoints</h2>
+        <p>
+          Run <code>app/main.py</code> or <code>tester.py</code> through your IDE's Python debugger
+          to set breakpoints and inspect live variables instead of guessing with <code>print()</code>.
+          Each starter also includes <code>.vscode/launch.json</code> with two ready-made configs
+          for compatible IDEs:
+        </p>
+        <ul>
+          <li><strong>Run my program (app.main)</strong> — starts your code and asks for CLI arguments (like <code>--directory /tmp</code>).</li>
+          <li><strong>Run the tester for my current stage</strong> — runs <code>tester.py</code> inside the debugger.</li>
+        </ul>
+
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li><strong><code>pytest is not installed in this Python environment</code></strong> — make sure your terminal prompt starts with <code>(.venv)</code>, or select <code>.venv</code> as your IDE's Python interpreter.</li>
+          <li><strong><code>Address already in use</code></strong> — a previous run of your server is still running in another terminal. Press <code>Ctrl+C</code> there.</li>
+          <li><strong>PowerShell refuses to run <code>Activate.ps1</code></strong> — run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once, then retry.</li>
+        </ul>
+      </div>
+
+      <aside class="setup-side">
+        <div class="feature-card">
+          <h4>Beginner checklist</h4>
+          <ul class="check-list">
+            <li><label><input type="checkbox" /> Python 3.10+ installed</label></li>
+            <li><label><input type="checkbox" /> IDE installed with Python support</label></li>
+            <li><label><input type="checkbox" /> Starter ZIP unzipped</label></li>
+            <li><label><input type="checkbox" /> <code>.venv</code> created &amp; active</label></li>
+            <li><label><input type="checkbox" /> <code>pytest</code> installed</label></li>
+            <li><label><input type="checkbox" /> First <code>python tester.py</code> run completed</label></li>
+          </ul>
+          <a href="/catalog" class="btn btn-primary full-btn">Pick a project</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const KEY = 'craftpy_setup_checklist_v1';
+      const boxes = Array.from(document.querySelectorAll('.check-list input[type="checkbox"]'));
+      if (!boxes.length) return;
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+      } catch (_) {}
+      boxes.forEach((box, idx) => {
+        box.checked = Boolean(saved[idx]);
+        box.addEventListener('change', () => {
+          saved[idx] = box.checked;
+          try {
+            localStorage.setItem(KEY, JSON.stringify(saved));
+          } catch (_) {}
+        });
+      });
+    })();
+  </script>
+</Base>
+
+<style>
+  .setup-sub { margin-top: 12px; max-width: 680px; }
+  .setup-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+    align-items: start;
+  }
+  .setup-grid > * {
+    min-width: 0;
+  }
+  .setup-side {
+    position: sticky;
+    top: 90px;
+  }
+  .setup-side h4 {
+    margin-bottom: 14px;
+  }
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 14.5px;
+  }
+  .check-list label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .check-list input {
+    width: 17px;
+    height: 17px;
+    accent-color: #000;
+  }
+  .full-btn { width: 100%; }
+  @media (max-width: 960px) {
+    .setup-grid { grid-template-columns: 1fr; }
+    .setup-side { position: static; }
+  }
+</style>

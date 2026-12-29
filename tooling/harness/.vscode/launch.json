@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run my program (app.main)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.main",
+      "args": "${input:programArgs}",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Run the tester for my current stage",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tester.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "programArgs",
+      "type": "promptString",
+      "description": "Arguments for your program (leave empty for none)",
+      "default": ""
+    }
+  ]
+}

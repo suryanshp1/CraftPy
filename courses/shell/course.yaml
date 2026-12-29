@@ -1,0 +1,90 @@
+slug: shell
+title: Build your own Shell
+short_name: Shell
+tagline: Build a POSIX-like interactive shell from scratch with quoting, redirection, tab completion, job control, pipelines, history, and variable expansion.
+difficulty: medium
+status: live
+category: systems
+estimated_hours: 18
+order: 9
+description: |
+  The shell is the program you live in every day — the loop that reads your command, splits it
+  into words, finds the executable, wires up pipes and redirections, manages background jobs,
+  and handles tab completion and command history.
+
+  In this project you start from an empty Python file and build a working interactive POSIX-like
+  shell step by step using only Python's standard library. You will write a quote- and
+  escape-aware parser, execute external programs, implement builtins (`exit`, `echo`, `type`,
+  `pwd`, `cd`, `complete`, `jobs`, `history`, `declare`), build a raw-mode terminal line editor
+  for TAB completion and arrow-key history navigation, run multi-command pipelines, reap
+  background jobs, persist history to disk, and expand shell variables.
+
+  Everything uses the Python standard library (`subprocess`, `termios`, `tty`, `select`, `os`,
+  `threading`) — zero third-party dependencies, completely offline on macOS and Linux.
+skills:
+  - Building an interactive REPL and spawning subprocesses with `PATH` lookup
+  - Writing a lexer for single quotes, double quotes, and backslash escaping
+  - Managing file descriptors for stdout/stderr redirection and multi-stage pipelines
+  - Raw-mode terminal I/O (`termios` + `tty`) for TAB completion and arrow-key history
+  - Implementing programmable completion (`complete -W` / `-C` / `-p` / `-r`)
+  - Tracking and reaping background jobs with recycled job numbers
+  - Persisting command history (`HISTFILE`, `-r`, `-w`, `-a`, `!n` expansion)
+  - Shell variable storage, validation, and `$VAR` / `${VAR}` parameter expansion
+prerequisites:
+  - Python basics — functions, strings, lists, dictionaries, file I/O
+  - Comfortable running commands in a terminal
+  - macOS or Linux (uses POSIX PTYs and `termios` for interactive terminal stages)
+program: |
+  Your program runs as `python -m app.main`, prints a `$ ` prompt, and executes commands
+  interactively until you run `exit` or send EOF (`Ctrl+D`).
+real_world: |
+  Real shells such as Bash, Zsh, Fish, and Dash are built around this exact architecture:
+  a line editor (Readline/ZLE), a lexer and parser with quoting rules, an expansion pass,
+  file-descriptor wiring for pipes and redirections, a job table with signal handling, and
+  `fork`/`execve` process launching. After this project, shell quoting bugs, pipes, and
+  tab-completion scripts will never feel like magic again.
+extensions:
+  - slug: navigation
+    title: Navigation
+    description: Add `pwd` and `cd` builtins with absolute paths, relative paths, and `~` home expansion.
+  - slug: quoting
+    title: Quoting
+    description: Parse single quotes, double quotes, backslash escapes, and quoted executable names.
+  - slug: redirection
+    title: Redirection
+    description: Redirect and append stdout (`>`, `1>`, `>>`, `1>>`) and stderr (`2>`, `2>>`) to files.
+  - slug: completions
+    title: Command Completion
+    description: Add raw-mode TAB completion for builtins and `PATH` executables, including LCP and double-TAB listings.
+  - slug: filename-completion
+    title: Filename Completion
+    description: Complete file, directory, nested path, and multi-argument paths with TAB.
+  - slug: programmable-completion
+    title: Programmable Completion
+    description: Implement the `complete` builtin (`-W`, `-C`, `-p`, `-r`) with `COMP_LINE` and `COMP_POINT`.
+  - slug: background-jobs
+    title: Background Jobs
+    description: Run commands asynchronously with `&`, track them with `jobs`, reap finished jobs, and recycle job numbers.
+  - slug: pipelines
+    title: Pipelines
+    description: Connect external commands and builtins with dual- and multi-command `|` pipelines.
+  - slug: history
+    title: History
+    description: Record commands, implement `history [n]`, navigate with Up/Down arrows, and replay with `!n`.
+  - slug: history-persistence
+    title: History Persistence
+    description: Load, write, and append history files (`-r`, `-w`, `-a`) and persist via `HISTFILE`.
+  - slug: parameter-expansion
+    title: Parameter Expansion
+    description: Add the `declare` builtin, validate identifiers, and expand `$VAR` and `${VAR}` expressions.
+resources:
+  - title: POSIX Shell Command Language
+    url: https://pubs.opengroup.org/onlinepubs/9699917532/utilities/sh.html
+  - title: GNU Bash Reference Manual
+    url: https://www.gnu.org/software/bash/manual/html_safe/index.html
+  - title: Python docs — subprocess
+    url: https://docs.python.org/3/library/subprocess.html
+  - title: Python docs — termios
+    url: https://docs.python.org/3/library/termios.html
+  - title: Python docs — os.pipe
+    url: https://docs.python.org/3/library/os.html#os.pipe

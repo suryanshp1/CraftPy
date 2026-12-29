@@ -1,0 +1,63 @@
+slug: kafka
+title: Build your own Kafka
+short_name: Kafka
+tagline: Speak the real Kafka binary wire protocol, read KRaft metadata logs and serve producers and consumers over TCP.
+difficulty: hard
+status: live
+category: databases
+estimated_hours: 14
+order: 8
+description: |
+  Apache Kafka is the distributed event log behind modern data pipelines, microservices and
+  real-time analytics. In this project you start from an empty Python file and a raw TCP
+  socket, and build a Kafka broker that implements the real Kafka binary wire protocol,
+  parses KRaft cluster metadata logs from disk, handles concurrent clients, describes topic
+  partitions, serves Fetch responses and persists Produce record batches to disk.
+
+  No Kafka libraries or frameworks — just Python's standard library (`socket`, `struct`,
+  `threading`, `os`, `uuid`). You will encode and decode big-endian frames, varints, zigzag
+  integers, compact arrays, tag buffers and RecordBatch v2 files byte by byte.
+skills:
+  - Framing length-prefixed binary protocols over TCP
+  - Encoding and decoding varints, zigzag integers and Kafka compact types
+  - Implementing ApiVersions (v4), DescribeTopicPartitions (v0), Fetch (v16) and Produce (v11)
+  - Handling serial and concurrent client connections with threads
+  - Parsing binary KRaft `__cluster_metadata-0` logs with RecordBatch v2
+  - Reading and appending partition log files safely with locks and CRC32C checksums
+prerequisites:
+  - Python basics — functions, bytes vs str, bytearray, slicing and dictionaries
+  - Understanding of binary integers and big-endian byte order (`struct.pack` / `struct.unpack`)
+  - Familiarity with TCP sockets and threads
+program: |
+  Your program runs as `python -m app.main [server.properties]` (or `--log-dir <dir>`) and
+  listens on TCP port **9092** (`127.0.0.1:9092`). When given a `server.properties` file, it
+  reads the `log.dirs=` entry to locate KRaft cluster metadata and partition log files.
+real_world: |
+  Real Apache Kafka brokers speak this exact wire protocol and store metadata and partition
+  data in this exact RecordBatch v2 segment format. Production brokers add replication
+  (ISR/Raft quorum), leader election, log compaction, index files (`.index`, `.timeindex`),
+  segment rolling, zero-copy `sendfile()`, TLS/SASL auth and consumer group coordination.
+extensions:
+  - slug: concurrent-clients
+    title: Concurrent Clients
+    description: Serve multiple sequential requests per connection and many clients simultaneously.
+  - slug: listing-partitions
+    title: Listing Partitions
+    description: Parse KRaft cluster metadata logs and implement DescribeTopicPartitions (v0).
+  - slug: consuming-messages
+    title: Consuming Messages
+    description: Implement Fetch (v16) to stream RecordBatch v2 data from partition log files.
+  - slug: producing-messages
+    title: Producing Messages
+    description: Implement Produce (v11) to validate topics/partitions and persist record batches to disk.
+resources:
+  - title: Apache Kafka Protocol Guide
+    url: https://kafka.apache.org/protocol.html
+  - title: Kafka Record Batch v2 Format
+    url: https://kafka.apache.org/documentation/#recordbatch
+  - title: KIP-482 — Flexible Versions (Compact Types & Tag Buffers)
+    url: https://cwiki.apache.org/confluence/display/KAFKA/KIP-482%3A+The+Kafka+Protocol+should+Support+Optional+Tagged+Fields
+  - title: KIP-500 — Replace ZooKeeper with KRaft
+    url: https://cwiki.apache.org/confluence/display/KAFKA/KIP-500%3A+Replace+ZooKeeper+with+a+Self-Managed+Metadata+Quorum
+  - title: Python docs — struct
+    url: https://docs.python.org/3/library/struct.html

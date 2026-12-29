@@ -1,0 +1,55 @@
+---
+import type { CourseMeta } from '../lib/catalog';
+
+interface Props {
+  courses: CourseMeta[];
+}
+const { courses } = Astro.props;
+const items = courses.map((c) => `${c.short_name} · ${c.stages.length} stages`);
+const doubled = [...items, ...items];
+---
+
+<section class="ticker-band" aria-label="Included Python projects">
+  <div class="ticker-track">
+    {doubled.map((item, i) => (
+      <span class="ticker-item" aria-hidden={i >= items.length ? 'true' : undefined}>
+        <span class="ticker-mark" aria-hidden="true">◆</span>
+        {item}
+      </span>
+    ))}
+  </div>
+</section>
+
+<style>
+  .ticker-band {
+    width: 100%;
+    background: var(--ink);
+    color: var(--on-dark);
+    padding: 15px 0;
+    overflow: hidden;
+    user-select: none;
+  }
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    width: max-content;
+    animation: marquee 42s linear infinite;
+  }
+  .ticker-band:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .ticker-mark {
+    color: var(--primary);
+    font-size: 11px;
+  }
+</style>

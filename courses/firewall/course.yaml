@@ -1,0 +1,52 @@
+slug: firewall
+title: Build your own Firewall
+short_name: Firewall
+tagline: Build a web application firewall (WAF) from scratch — reverse proxy, anomaly scoring, pure-Python ML, DLP and virtual patching.
+difficulty: medium
+status: early_access
+category: security
+estimated_hours: 8
+order: 15
+description: |
+  Every production web app sits behind a reverse proxy or web application firewall (WAF) that
+  inspects traffic before it reaches application code. In this project you start from an empty
+  Python file and build a working HTTP reverse-proxy firewall using only the Python standard
+  library.
+
+  Along the way you will proxy real HTTP requests safely, strip hop-by-hop headers, fail closed
+  when upstreams break, normalize attacker evasions, combine OWASP-style anomaly scoring with a
+  pure-Python character n-gram Naive Bayes detector, inspect JSON and form bodies, redact leaked
+  secrets and stack traces from responses, and deploy virtual patches against targeted routes.
+skills:
+  - Building a thread-safe HTTP reverse proxy with fail-safe error handling
+  - Stripping hop-by-hop headers and managing X-Forwarded-For correctly
+  - Writing structured JSONL security audit logs with request IDs
+  - Defeating evasion tricks with multi-pass URL, HTML, and path normalization
+  - Designing additive anomaly scoring for SQLi, XSS, path traversal and command injection
+  - Implementing a pure-Python character n-gram Naive Bayes classifier from scratch
+  - Tuning detection thresholds and monitor (shadow) vs enforce modes
+  - Inspecting nested JSON and form-encoded request bodies safely
+  - Redacting leaked secrets and stack traces in outbound responses (DLP)
+  - Shipping route- and parameter-specific virtual patches from JSON config
+prerequisites:
+  - Python basics — functions, dicts, regex, JSON, and classes
+  - Basic HTTP knowledge (methods, status codes, headers, query strings, request bodies)
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as:
+  `python -m app.main --listen <port> --upstream <http://host:port> [--rules <rules.json>] [--log <audit.jsonl>] [--threshold <int>] [--mode enforce|monitor]`
+real_world: |
+  Cloudflare WAF, AWS WAF, ModSecurity (with the OWASP Core Rule Set), and Envoy filters follow
+  the exact pipeline you build here: terminate HTTP, normalize inputs, score signals, run ML
+  models, enforce or shadow-log decisions, scrub outbound responses, and hot-apply virtual
+  patches when a zero-day drops before developers can ship a code fix.
+extensions: []
+resources:
+  - title: OWASP Core Rule Set (CRS) — anomaly scoring concepts
+    url: https://coreruleset.org/docs/2-how-crs-works/2-1-anomaly_scoring/
+  - title: RFC 9110 — HTTP Semantics (hop-by-hop headers & forwarding)
+    url: https://www.rfc-editor.org/rfc/rfc9110
+  - title: Python docs — http.client & http.server
+    url: https://docs.python.org/3/library/http.client.html
+  - title: Python docs — html & urllib.parse
+    url: https://docs.python.org/3/library/urllib.parse.html

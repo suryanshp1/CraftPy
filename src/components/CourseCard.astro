@@ -1,0 +1,211 @@
+---
+import CourseIcon from './CourseIcon.astro';
+import { CATEGORY_LABELS, DIFFICULTY_LABELS, STATUS_LABELS, type CourseMeta } from '../lib/catalog';
+
+interface Props {
+  course: CourseMeta;
+}
+const { course } = Astro.props;
+const diffLevel = course.difficulty === 'easy' ? 1 : course.difficulty === 'medium' ? 2 : 3;
+---
+
+<article
+  class="course-card"
+  data-course-card={course.slug}
+  data-total-stages={course.stages.length}
+  data-category={course.category}
+  data-difficulty={course.difficulty}
+  data-status={course.status}
+  data-search={`${course.title} ${course.short_name} ${course.tagline} ${course.category} ${course.skills.join(' ')}`.toLowerCase()}
+>
+  <div class="card-top">
+    <CourseIcon slug={course.slug} size="md" />
+    <div class="card-top-right">
+      <span class="card-diff" title={`Difficulty: ${DIFFICULTY_LABELS[course.difficulty]}`}>
+        <span class="diff-bars" aria-hidden="true">
+          <span class:list={['diff-bar', diffLevel >= 1 && 'on']}></span>
+          <span class:list={['diff-bar', diffLevel >= 2 && 'on']}></span>
+          <span class:list={['diff-bar', diffLevel >= 3 && 'on-mint']}></span>
+        </span>
+        <span class="diff-label">{DIFFICULTY_LABELS[course.difficulty]}</span>
+      </span>
+      <div class="card-meta">
+        <span class="chip chip-mint">{CATEGORY_LABELS[course.category]}</span>
+        {course.status !== 'live' && (
+          <span class="chip chip-outline">{STATUS_LABELS[course.status]}</span>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <h3 class="card-title">
+    <a href={`/courses/${course.slug}`} class="card-title-link">{course.title}</a>
+  </h3>
+  <p class="card-tagline">{course.tagline}</p>
+
+  <div class="card-stats">
+    <span><strong>{course.stages.length}</strong> stages</span>
+    <span aria-hidden="true">·</span>
+    <span>~<strong>{course.estimated_hours}h</strong></span>
+    {course.extensions.length > 0 && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span><strong>{course.extensions.length}</strong> {course.extensions.length === 1 ? 'extension' : 'extensions'}</span>
+      </>
+    )}
+  </div>
+
+  <div class="card-progress" data-progress-wrap={course.slug} hidden>
+    <div class="prog-row">
+      <span data-progress-text={course.slug}>0 / {course.stages.length} done</span>
+      <span data-progress-pct={course.slug}>0%</span>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" data-progress-bar={course.slug} style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div class="card-actions">
+    <a href={`/courses/${course.slug}`} class="btn btn-primary-sm card-cta" data-cta={course.slug}>
+      Open project
+    </a>
+    <a href={`/starters/${course.slug}.zip`} class="card-dl" download title={`Download ${course.short_name} Python starter ZIP`}>
+      Starter ZIP
+    </a>
+  </div>
+</article>
+
+<style>
+  .course-card {
+    position: relative;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .course-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ink);
+    box-shadow: var(--shadow-float);
+  }
+  .course-card:hover :global(.course-icon) {
+    transform: translate(-1px, -2px) rotate(-4deg) scale(1.06);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .course-card:hover :global(.course-icon.ci-dark) {
+    box-shadow: 4px 4px 0 var(--primary);
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-top-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card-diff {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .card-title-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 0;
+  }
+  .card-tagline {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #3a423e;
+    flex: 1;
+  }
+  .card-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .card-stats strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .card-progress {
+    background: var(--canvas-mint);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+  .prog-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .prog-track {
+    height: 7px;
+    background: var(--canvas);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+  .card-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--hairline);
+  }
+  .card-dl {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    padding: 6px 4px;
+  }
+  .card-dl:hover {
+    background: var(--canvas-mint);
+    border-radius: 6px;
+  }
+</style>

@@ -1,0 +1,54 @@
+slug: bittorrent
+title: Build your own BitTorrent
+short_name: BitTorrent
+tagline: Parse bencoded files, talk to trackers, speak the peer wire protocol, and download files — including from magnet links.
+difficulty: medium
+status: live
+category: networking
+estimated_hours: 10
+order: 7
+description: |
+  BitTorrent moves huge files across unreliable networks without a central file server. In this
+  project you start from an empty Python file and finish with a working CLI BitTorrent client
+  that decodes bencode, reads `.torrent` files, discovers peers through HTTP trackers, speaks
+  the binary peer wire protocol over TCP, verifies every piece with SHA-1, and downloads files
+  directly from `magnet:` links using BEP-10 and BEP-9.
+
+  You will use only the Python standard library — `socket`, `struct`, `hashlib`, `urllib` and
+  `json`. No third-party BitTorrent libraries, just raw bytes on the wire.
+skills:
+  - Implementing a recursive bencode decoder and encoder
+  - Parsing `.torrent` metadata and computing SHA-1 info hashes
+  - Querying HTTP trackers and decoding compact peer lists
+  - Framing binary messages over TCP for the BitTorrent peer wire protocol
+  - Downloading pieces in 16 KiB blocks and verifying SHA-1 integrity
+  - Parsing magnet links and negotiating BEP-10 / BEP-9 metadata exchange
+prerequisites:
+  - Python basics — functions, recursion, bytes vs str, dictionaries
+  - Basic familiarity with TCP sockets and HTTP requests
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as `python -m app.main <command> ...`. Commands are `decode`, `info`,
+  `peers`, `handshake`, `download_piece -o <out> <torrent> <index>`,
+  `download -o <out> <torrent>`, `magnet_parse`, `magnet_handshake`, `magnet_info`,
+  `magnet_download_piece -o <out> <magnet> <index>` and `magnet_download -o <out> <magnet>`.
+real_world: |
+  Production clients such as Transmission, qBittorrent and libtorrent add choking algorithms
+  (tit-for-tat), rarest-first piece selection, DHT (BEP-5) for trackerless peer discovery,
+  uTP over UDP and encrypted transports. Underneath all of that sits the exact bencode format,
+  info hash, handshake and piece/block protocol you build here.
+extensions:
+  - slug: magnet-links
+    title: Magnet Links
+    description: Parse magnet links and fetch torrent metadata via BEP-9/BEP-10 before downloading.
+resources:
+  - title: BEP 3 — The BitTorrent Protocol Specification
+    url: https://www.bittorrent.org/beps/bep_0003.html
+  - title: BEP 9 — Extension for Peers to Send Metadata Files
+    url: https://www.bittorrent.org/beps/bep_0009.html
+  - title: BEP 10 — Extension Protocol
+    url: https://www.bittorrent.org/beps/bep_0010.html
+  - title: BEP 23 — Tracker Returns Compact Peer Lists
+    url: https://www.bittorrent.org/beps/bep_0023.html
+  - title: Python docs — struct
+    url: https://docs.python.org/3/library/struct.html

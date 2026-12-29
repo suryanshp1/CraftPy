@@ -1,0 +1,53 @@
+slug: mcp-server
+title: Build your own MCP server
+short_name: MCP Server
+tagline: Turn newline-delimited JSON-RPC over stdio into a real Model Context Protocol server that AI hosts can talk to.
+difficulty: medium
+status: alpha
+category: ai
+estimated_hours: 7
+order: 13
+description: |
+  The Model Context Protocol (MCP) is the open standard that lets AI assistants discover tools,
+  read files, and fetch prompt templates from external programs. In this project you start from
+  an empty Python file reading lines from `stdin`, and finish with a working MCP server speaking
+  real JSON-RPC 2.0 over stdio.
+
+  You will use only the Python standard library — no `mcp` SDK, no FastMCP, no Pydantic. Every
+  envelope check, handshake step, schema validator, path traversal guard, resource URI resolver,
+  and prompt template will be your own code, tested against live child-process stdio streams.
+skills:
+  - Implementing newline-delimited JSON-RPC 2.0 framing over stdin/stdout
+  - Mapping protocol failures to standard error codes (-32700, -32600, -32601, -32602, -32002)
+  - Handling notifications silently and validating message envelopes strictly
+  - Completing the MCP `initialize` + `notifications/initialized` lifecycle handshake
+  - Advertising and invoking tools with `tools/list` and `tools/call`
+  - Guarding file search and resource reads against path traversal and symlink escapes
+  - Separating protocol errors from tool execution errors (`isError: true`)
+  - Validating tool arguments against JSON Schema rules without third-party libraries
+  - Exposing files as `file://` resources with `resources/list` and `resources/read`
+  - Serving parameterized prompt templates with `prompts/list` and `prompts/get`
+prerequisites:
+  - Python basics — functions, dicts, lists, exceptions, string handling
+  - Comfortable with JSON objects and command-line flags
+  - Familiarity with stdin/stdout vs stderr in a terminal
+program: |
+  Your program runs as `python -m app.main [--root <shared_folder>]`. It reads one JSON-RPC 2.0
+  message per line from `stdin`, writes one JSON-RPC 2.0 response per line to `stdout`, and
+  sends any debug logs exclusively to `stderr`.
+real_world: |
+  Production MCP servers (built for Claude Desktop, Cursor, IDE coding assistants, and custom agent
+  harnesses) speak this exact stdio protocol. Official SDKs add extra conveniences on top —
+  alternative transports like Streamable HTTP, progress notifications, cancellation, sampling,
+  and structured logging — while keeping the exact same JSON-RPC framing, lifecycle state
+  machine, tool schemas, resource URIs, and error boundaries you build here.
+extensions: []
+resources:
+  - title: Model Context Protocol (MCP) — Specification
+    url: https://modelcontextprotocol.io/specification
+  - title: JSON-RPC 2.0 Specification
+    url: https://www.jsonrpc.org/specification
+  - title: Python docs — json
+    url: https://docs.python.org/3/library/json.html
+  - title: Python docs — pathlib and os.path
+    url: https://docs.python.org/3/library/pathlib.html

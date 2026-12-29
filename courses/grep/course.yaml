@@ -1,0 +1,66 @@
+slug: grep
+title: Build your own grep
+short_name: grep
+tagline: Build a regex engine from scratch and turn it into a real grep CLI with file search, quantifiers, and colored output.
+difficulty: easy
+status: live
+category: languages
+estimated_hours: 10
+order: 3
+description: |
+  Regular expressions power search boxes, compilers, log analyzers and editors. In this
+  project you start from an empty Python matcher — without importing `re` — and build a
+  real recursive-descent regex parser and backtracking matcher from first principles.
+
+  You will add character classes, anchors, quantifiers, wildcards, alternation, capturing
+  groups with nested backreferences, recursive multi-file search, `-o` match extraction
+  and ANSI `--color` highlighting that respects whether stdout is a terminal.
+skills:
+  - Tokenizing and parsing regular expressions into an AST
+  - Implementing a backtracking matcher without Python's `re` module
+  - Supporting character classes, anchors, wildcards and alternation
+  - Capturing groups and nested backreferences (`\1`, `\2`, ...)
+  - Quantifiers (`+`, `?`, `*`, `{n}`, `{n,}`, `{n,m}`)
+  - Recursive directory traversal and multi-file output formatting
+  - Detecting TTYs and emitting ANSI escape codes for `--color=auto`
+prerequisites:
+  - Python basics — functions, recursion, strings, lists and dictionaries
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as `python -m app.main -E <pattern> [options] [files...]`. When no files
+  are given it reads from stdin. It exits with code `0` if at least one match is found and
+  `1` otherwise. Do **not** import Python's `re` module.
+real_world: |
+  Production regex engines like RE2, Rust's `regex` crate, Oniguruma and PCRE solve the
+  same parsing and matching problems you build here. Classic backtracking engines support
+  rich features like backreferences at the cost of worst-case exponential time on crafted
+  patterns; automata-based engines (Thompson NFA / DFA) guarantee linear time by giving up
+  backreferences. Building a backtracking engine first makes that trade-off concrete.
+extensions:
+  - slug: backreferences
+    title: Backreferences
+    description: Remember what capturing groups matched and reference them later with `\1`, `\2`, and nested groups.
+  - slug: file-search
+    title: File Search
+    description: Search single-line, multi-line, multiple files and entire directory trees with `-r`.
+  - slug: quantifiers
+    title: Quantifiers
+    description: Add `*`, `{n}`, `{n,}` and `{n,m}` repetition operators to your regex engine.
+  - slug: printing-matches
+    title: Printing Matches
+    description: Print every matching input line to stdout instead of only signaling via exit code.
+  - slug: multiple-matches
+    title: Multiple Matches
+    description: Support `-o` to print only the matched substrings, including multiple matches across multiple lines.
+  - slug: highlighting
+    title: Highlighting
+    description: Highlight matched text with ANSI escape codes and implement `--color=always`, `--color=never` and `--color=auto`.
+resources:
+  - title: Regular Expression Matching Can Be Simple And Fast (Russ Cox)
+    url: https://swtch.com/~rsc/regexp/regexp1.html
+  - title: GNU grep manual
+    url: https://www.gnu.org/software/grep/manual/grep.html
+  - title: ANSI escape code reference
+    url: https://en.wikipedia.org/wiki/ANSI_escape_code
+  - title: Python docs — os.walk and sys.stdout.isatty
+    url: https://docs.python.org/3/library/os.html#os.walk

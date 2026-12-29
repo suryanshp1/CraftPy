@@ -1,0 +1,50 @@
+slug: sqlite
+title: Build your own SQLite
+short_name: SQLite
+tagline: Parse raw SQLite binary database files from scratch — headers, varints, B-trees, SQL queries and indexes.
+difficulty: hard
+status: live
+category: databases
+estimated_hours: 12
+order: 5
+description: |
+  SQLite is the most widely deployed database engine in the world, and every database lives
+  inside a single binary file with a remarkably clean format. In this project you start from
+  an empty Python file and build a read-only SQLite engine that parses raw bytes from disk —
+  no `sqlite3` module allowed.
+
+  By the end you will read the 100-byte database header, decode variable-length integers and
+  record serial types, parse `CREATE TABLE` SQL from `sqlite_schema`, execute `SELECT`
+  queries with `COUNT(*)` and `WHERE`, traverse multi-page table B-trees and perform fast
+  index lookups with index B-trees.
+skills:
+  - Reading binary file formats with `struct` and byte offsets
+  - Decoding SQLite variable-length integers (varints)
+  - Parsing B-tree page headers and cell pointer arrays
+  - Decoding SQLite record headers and serial types
+  - Extracting schema definitions from `sqlite_schema`
+  - Executing `SELECT`, `COUNT(*)` and `WHERE` queries
+  - Traversing interior table B-tree pages (full-table scans)
+  - Seeking through interior and leaf index B-tree pages
+prerequisites:
+  - Python basics — functions, classes, bytes, slicing, recursion
+  - Basic SQL (`CREATE TABLE`, `SELECT`, `WHERE`, `CREATE INDEX`)
+  - Comfortable inspecting binary data and running commands in a terminal
+program: |
+  Your program runs as `python -m app.main <database_path> "<command>"` and prints query
+  results to stdout (pipe-separated columns, one row per line).
+real_world: |
+  Every relational database — PostgreSQL, MySQL/InnoDB, SQLite — relies on the same core
+  building blocks you implement here: fixed-size pages, slotted page layouts, B-tree indexes,
+  binary row encodings and a query executor that chooses between full-table scans and index
+  seeks. After this project, `EXPLAIN QUERY PLAN` output will make immediate sense.
+extensions: []
+resources:
+  - title: SQLite — Database File Format
+    url: https://www.sqlite.org/fileformat.html
+  - title: SQLite — The Schema Table
+    url: https://www.sqlite.org/schematab.html
+  - title: SQLite — B-Tree Pages
+    url: https://www.sqlite.org/fileformat2.html#b_tree_pages
+  - title: Python docs — struct
+    url: https://docs.python.org/3/library/struct.html

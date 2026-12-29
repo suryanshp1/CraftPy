@@ -1,0 +1,298 @@
+---
+interface Props {
+  slug: string;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { slug, size = 'md', class: className = '' } = Astro.props;
+
+interface IconTheme {
+  bg: string;
+  accent: string;
+  dark?: boolean;
+  label: string;
+}
+
+const THEMES: Record<string, IconTheme> = {
+  'http-server': { bg: '#dff5ff', accent: '#38bdf8', label: 'HTTP Server' },
+  git: { bg: '#ffe7e0', accent: '#ff6b4a', label: 'Git' },
+  grep: { bg: '#fff3c4', accent: '#ffca28', label: 'grep' },
+  'dns-server': { bg: '#dcf4ff', accent: '#0ea5e9', label: 'DNS Server' },
+  sqlite: { bg: '#ccffe8', accent: '#00f0a0', label: 'SQLite' },
+  redis: { bg: '#ffe0dd', accent: '#ff5252', label: 'Redis' },
+  bittorrent: { bg: '#d4fff3', accent: '#00d992', label: 'BitTorrent' },
+  kafka: { bg: '#e3f9f1', accent: '#00f0a0', label: 'Kafka' },
+  shell: { bg: '#0c1210', accent: '#00f0a0', dark: true, label: 'Shell' },
+  interpreter: { bg: '#fff1bf', accent: '#fbbf24', label: 'Interpreter' },
+  'claude-code': { bg: '#ece3ff', accent: '#9368ff', label: 'Claude Code' },
+  'inference-engine': { bg: '#e7ddff', accent: '#7c4dff', label: 'Inference Engine' },
+  'mcp-server': { bg: '#f0e8ff', accent: '#8b5cf6', label: 'MCP Server' },
+  tokenizer: { bg: '#e8e0ff', accent: '#a855f7', label: 'Tokenizer' },
+  firewall: { bg: '#ffe2dd', accent: '#ff5742', label: 'Firewall' },
+  docker: { bg: '#d9f2ff', accent: '#0ea5e9', label: 'Docker' },
+  'lsm-tree': { bg: '#c6ffe4', accent: '#00f0a0', label: 'LSM-Tree' },
+  'rate-limiter': { bg: '#d6f7ff', accent: '#00e5a0', label: 'Rate Limiter' },
+  'rag-engine': { bg: '#eae2ff', accent: '#00f0a0', label: 'RAG Engine' },
+};
+
+const theme = THEMES[slug] ?? { bg: '#ecffe0', accent: '#00f0a0', label: slug };
+const stroke = theme.dark ? '#00f0a0' : '#000000';
+---
+
+<span
+  class:list={['course-icon', `ci-${size}`, theme.dark && 'ci-dark', className]}
+  style={`--ci-bg: ${theme.bg}; --ci-accent: ${theme.accent};`}
+  aria-hidden="true"
+  data-course-icon={slug}
+>
+  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    {slug === 'http-server' && (
+      <>
+        <rect x="4" y="6" width="24" height="20" rx="4" fill="#fff" stroke={stroke} stroke-width="2" />
+        <path d="M4 12h24" stroke={stroke} stroke-width="2" />
+        <circle cx="8.5" cy="9" r="1.2" fill="#000" />
+        <circle cx="12.5" cy="9" r="1.2" fill={theme.accent} />
+        <path d="M11 19l-2.5 2 2.5 2M21 15l2.5 2L21 19" stroke={stroke} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M10 17h12M10 21h10" stroke={theme.accent} stroke-width="2" stroke-linecap="round" />
+      </>
+    )}
+
+    {slug === 'git' && (
+      <>
+        <path d="M10 9v14" stroke={stroke} stroke-width="2.2" stroke-linecap="round" />
+        <path d="M10 18c0-5 12-2 12-7.5" stroke={stroke} stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="10" cy="8" r="3" fill={theme.accent} stroke={stroke} stroke-width="2" />
+        <circle cx="22" cy="8" r="3" fill="#fff" stroke={stroke} stroke-width="2" />
+        <circle cx="10" cy="24" r="3" fill="#000" stroke={stroke} stroke-width="2" />
+      </>
+    )}
+
+    {slug === 'grep' && (
+      <>
+        <rect x="4.5" y="7" width="14" height="3.2" rx="1.6" fill="#000" opacity="0.2" />
+        <rect x="4.5" y="13.5" width="12" height="3.2" rx="1.6" fill={theme.accent} />
+        <rect x="4.5" y="20" width="9" height="3.2" rx="1.6" fill="#000" opacity="0.2" />
+        <circle cx="19" cy="14.5" r="6.5" fill="#fff" fill-opacity="0.92" stroke={stroke} stroke-width="2.2" />
+        <path d="M16.5 14.5h5" stroke={theme.accent} stroke-width="2.5" stroke-linecap="round" />
+        <path d="M23.8 19.3L28 23.5" stroke={stroke} stroke-width="2.8" stroke-linecap="round" />
+      </>
+    )}
+
+    {slug === 'dns-server' && (
+      <>
+        <path d="M16 10.5V16M8.5 21.5V16h15v5.5" stroke={stroke} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="16" cy="7.5" r="3.2" fill={theme.accent} stroke={stroke} stroke-width="2" />
+        <rect x="5" y="21.5" width="7" height="5.5" rx="1.6" fill="#fff" stroke={stroke} stroke-width="2" />
+        <rect x="12.5" y="21.5" width="7" height="5.5" rx="1.6" fill="#000" stroke={stroke} stroke-width="2" />
+        <rect x="20" y="21.5" width="7" height="5.5" rx="1.6" fill="#fff" stroke={stroke} stroke-width="2" />
+        <path d="M16 16v5.5" stroke={stroke} stroke-width="2" />
+      </>
+    )}
+
+    {slug === 'sqlite' && (
+      <>
+        <path d="M7 9v14c0 2.5 4 4.2 9 4.2s9-1.7 9-4.2V9" fill="#fff" stroke={stroke} stroke-width="2" stroke-linejoin="round" />
+        <ellipse cx="16" cy="9" rx="9" ry="4" fill={theme.accent} stroke={stroke} stroke-width="2" />
+        <path d="M7 14c0 2.3 4 4 9 4s9-1.7 9-4" stroke={stroke} stroke-width="2" />
+        <path d="M7 19c0 2.3 4 4 9 4s9-1.7 9-4" stroke={stroke} stroke-width="2" />
+      </>
+    )}
+
+    {slug === 'redis' && (
+      <>
+        <path d="M16 25l10.5-5-10.5-4.5L5.5 20 16 25z" fill="#000" stroke={stroke} stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M16 20.2l10.5-5L16 10.7 5.5 15.2 16 20.2z" fill="#fff" stroke={stroke} stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M16 15.3l10.5-5L16 5.8 5.5 10.3 16 15.3z" fill={theme.accent} stroke={stroke} stroke-width="1.8" stroke-linejoin="round" />
+        <circle cx="16" cy="10.4" r="1.7" fill="#fff" />
+      </>
+    )}
+
+    {slug === 'bittorrent' && (
+      <>
+        <path d="M16 7l8.5 9L16 25l-8.5-9L16 7z" stroke={stroke} stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M16 7v18M7.5 16h17" stroke={stroke} stroke-width="1.6" stroke-dasharray="2 2" />
+        <circle cx="16" cy="6.5" r="2.6" fill={theme.accent} stroke={stroke} stroke-width="1.8" />
+        <circle cx="25.5" cy="16" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.8" />
+        <circle cx="16" cy="25.5" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.8" />
+        <circle cx="6.5" cy="16" r="2.6" fill="#000" stroke={stroke} stroke-width="1.8" />
+        <rect x="13" y="13" width="6" height="6" rx="1.2" fill={theme.accent} stroke={stroke} stroke-width="1.8" />
+      </>
+    )}
+
+    {slug === 'kafka' && (
+      <>
+        <rect x="4" y="6.5" width="24" height="5" rx="2.5" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <rect x="4" y="13.5" width="24" height="5" rx="2.5" fill={theme.accent} stroke={stroke} stroke-width="1.9" />
+        <rect x="4" y="20.5" width="24" height="5" rx="2.5" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <path d="M10.5 6.5v5M16.5 6.5v5M13 13.5v5M21 13.5v5M9.5 20.5v5M18 20.5v5" stroke={stroke} stroke-width="1.8" />
+        <circle cx="23.5" cy="9" r="1.4" fill="#000" />
+        <circle cx="8.5" cy="16" r="1.4" fill="#000" />
+        <circle cx="23.5" cy="23" r="1.4" fill="#000" />
+      </>
+    )}
+
+    {slug === 'shell' && (
+      <>
+        <rect x="4" y="6" width="24" height="20" rx="4" fill="#131c18" stroke={theme.accent} stroke-width="2" />
+        <path d="M9.5 12.5L14 16l-4.5 3.5" stroke={theme.accent} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M16.5 19.5h6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+      </>
+    )}
+
+    {slug === 'interpreter' && (
+      <>
+        <path d="M16 11.5L9.5 20M16 11.5l6.5 8.5" stroke={stroke} stroke-width="2" stroke-linecap="round" />
+        <path d="M16 5.5l4.8 4.8L16 15.1l-4.8-4.8L16 5.5z" fill={theme.accent} stroke={stroke} stroke-width="2" stroke-linejoin="round" />
+        <circle cx="8.5" cy="22.5" r="3.5" fill="#fff" stroke={stroke} stroke-width="2" />
+        <rect x="20" y="19" width="7" height="7" rx="1.8" fill="#000" stroke={stroke} stroke-width="2" />
+      </>
+    )}
+
+    {slug === 'claude-code' && (
+      <>
+        <rect x="4" y="5" width="24" height="22" rx="4" fill="#fff" stroke={stroke} stroke-width="2" />
+        <path d="M9 12.5l3.5 3.5L9 19.5" stroke={stroke} stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M20.5 10l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1 1.1-3.4z" fill={theme.accent} stroke={stroke} stroke-width="1.5" stroke-linejoin="round" />
+        <path d="M14 21.5h8" stroke={stroke} stroke-width="2" stroke-linecap="round" />
+      </>
+    )}
+
+    {slug === 'inference-engine' && (
+      <>
+        <path d="M8 9h16M8 16h16M8 23h16M8 9l8 7 8-7M8 23l8-7 8 7" stroke={stroke} stroke-width="1.6" opacity="0.45" stroke-linecap="round" />
+        <circle cx="8" cy="9" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <circle cx="16" cy="9" r="2.6" fill={theme.accent} stroke={stroke} stroke-width="1.9" />
+        <circle cx="24" cy="9" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <circle cx="8" cy="16" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <circle cx="16" cy="16" r="3.2" fill="#000" stroke={stroke} stroke-width="1.9" />
+        <circle cx="24" cy="16" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <circle cx="8" cy="23" r="2.6" fill={theme.accent} stroke={stroke} stroke-width="1.9" />
+        <circle cx="16" cy="23" r="2.6" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <circle cx="24" cy="23" r="2.6" fill={theme.accent} stroke={stroke} stroke-width="1.9" />
+      </>
+    )}
+
+    {slug === 'mcp-server' && (
+      <>
+        <path d="M12 16h8" stroke={stroke} stroke-width="2.2" stroke-linecap="round" />
+        <rect x="4" y="10" width="8.5" height="12" rx="3" fill={theme.accent} stroke={stroke} stroke-width="2" />
+        <rect x="19.5" y="10" width="8.5" height="12" rx="3" fill="#fff" stroke={stroke} stroke-width="2" />
+        <circle cx="8.25" cy="16" r="1.6" fill="#fff" stroke={stroke} stroke-width="1.4" />
+        <circle cx="23.75" cy="16" r="1.6" fill="#000" />
+        <path d="M16 5.5v4.5M16 22v4.5" stroke={stroke} stroke-width="2" stroke-linecap="round" />
+        <circle cx="16" cy="5.5" r="2" fill="#000" />
+        <circle cx="16" cy="26.5" r="2" fill={theme.accent} stroke={stroke} stroke-width="1.6" />
+      </>
+    )}
+
+    {slug === 'tokenizer' && (
+      <>
+        <rect x="4" y="8" width="11" height="11" rx="2.6" fill="#fff" stroke={stroke} stroke-width="2" />
+        <rect x="17" y="8" width="11" height="11" rx="2.6" fill={theme.accent} stroke={stroke} stroke-width="2" />
+        <path d="M9.5 19v3.5h13V19" stroke={stroke} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="10.5" y="21.5" width="11" height="5.5" rx="2" fill="#000" />
+        <circle cx="9.5" cy="13.5" r="1.6" fill="#000" />
+        <circle cx="22.5" cy="13.5" r="1.6" fill="#fff" />
+        <path d="M14.5 24.2h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+      </>
+    )}
+
+    {slug === 'firewall' && (
+      <>
+        <path d="M16 4l10.5 4v7.5c0 6.2-4.4 10.6-10.5 12.5C9.9 26.1 5.5 21.7 5.5 15.5V8L16 4z" fill="#fff" stroke={stroke} stroke-width="2" stroke-linejoin="round" />
+        <path d="M7.5 13h17M7.8 18h16.4M16 5v22" stroke={theme.accent} stroke-width="2" />
+        <path d="M16 4l10.5 4v7.5c0 6.2-4.4 10.6-10.5 12.5C9.9 26.1 5.5 21.7 5.5 15.5V8L16 4z" stroke={stroke} stroke-width="2" stroke-linejoin="round" />
+        <circle cx="16" cy="15.5" r="2.6" fill="#000" />
+      </>
+    )}
+
+    {slug === 'docker' && (
+      <>
+        <rect x="6" y="13" width="6.5" height="6" rx="1" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <rect x="12.5" y="13" width="6.5" height="6" rx="1" fill={theme.accent} stroke={stroke} stroke-width="1.9" />
+        <rect x="19" y="13" width="6.5" height="6" rx="1" fill="#fff" stroke={stroke} stroke-width="1.9" />
+        <rect x="12.5" y="7" width="6.5" height="6" rx="1" fill="#000" stroke={stroke} stroke-width="1.9" />
+        <path d="M4 21h24c-.5 3.6-3.8 6-9.5 6H12c-4.8 0-7.6-2.4-8-6z" fill={theme.accent} stroke={stroke} stroke-width="2" stroke-linejoin="round" />
+      </>
+    )}
+
+    {slug === 'lsm-tree' && (
+      <>
+        <rect x="10.5" y="4.5" width="11" height="4.8" rx="1.6" fill="#000" stroke={stroke} stroke-width="1.9" />
+        <rect x="7" y="12.5" width="18" height="5.2" rx="1.8" fill={theme.accent} stroke={stroke} stroke-width="1.9" />
+        <rect x="4" y="21" width="24" height="6" rx="2" fill="#fff" stroke={stroke} stroke-width="2" />
+        <path d="M16 9.3v3.2M16 17.7V21" stroke={stroke} stroke-width="2" stroke-linecap="round" />
+        <path d="M11 21v6M16 21v6M21 21v6" stroke={stroke} stroke-width="1.6" opacity="0.55" />
+      </>
+    )}
+
+    {slug === 'rate-limiter' && (
+      <>
+        <circle cx="16" cy="5.8" r="2.2" fill={theme.accent} stroke={stroke} stroke-width="1.8" />
+        <path d="M16 8v2.5" stroke={stroke} stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.5 2" />
+        <path d="M7.5 11.5h17l-2.2 13.5a2 2 0 01-2 1.7h-8.6a2 2 0 01-2-1.7L7.5 11.5z" fill="#fff" stroke={stroke} stroke-width="2" stroke-linejoin="round" />
+        <path d="M8.8 18.5h14.4l-1 6.3a1.2 1.2 0 01-1.2 1h-10a1.2 1.2 0 01-1.2-1l-1-6.3z" fill={theme.accent} />
+        <path d="M12.5 22h7" stroke="#000" stroke-width="2" stroke-linecap="round" />
+      </>
+    )}
+
+    {slug === 'rag-engine' && (
+      <>
+        <rect x="5" y="5.5" width="14" height="18" rx="2.5" fill="#fff" stroke={stroke} stroke-width="2" />
+        <rect x="9" y="8.5" width="14" height="18" rx="2.5" fill="#fff" stroke={stroke} stroke-width="2" />
+        <path d="M12.5 13h7M12.5 16.5h7M12.5 20h4.5" stroke={stroke} stroke-width="1.9" stroke-linecap="round" />
+        <circle cx="22.5" cy="20.5" r="5" fill={theme.accent} stroke={stroke} stroke-width="2" />
+        <path d="M26 24l2.8 2.8" stroke={stroke} stroke-width="2.5" stroke-linecap="round" />
+      </>
+    )}
+  </svg>
+</span>
+
+<style>
+  .course-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--ci-bg);
+    border: 1.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+  }
+  .course-icon svg {
+    display: block;
+    width: 72%;
+    height: 72%;
+  }
+  .ci-xs {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+  }
+  .ci-sm {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .ci-md {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+  .ci-lg {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .ci-dark {
+    border-color: var(--ink);
+    box-shadow: 2px 2px 0 var(--primary);
+  }
+  .ci-dark.ci-lg {
+    box-shadow: 3px 3px 0 var(--primary);
+  }
+</style>

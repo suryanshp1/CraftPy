@@ -1,0 +1,157 @@
+---
+import { getAllCourses } from '../lib/catalog';
+
+const courses = getAllCourses();
+const totalStages = courses.reduce((sum, c) => sum + c.stages.length, 0);
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="f-brand">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="26" height="26" rx="8" fill="#00f0a0" stroke="#000" stroke-width="2" />
+            <path d="M9.5 10.5L6.5 14L9.5 17.5M18.5 10.5L21.5 14L18.5 17.5M15.4 8.5L12.6 19.5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>CraftPy</span>
+        </a>
+        <p class="f-copy">
+          Project-based Python systems tracks you build inside your IDE on your own computer.{' '}
+          {courses.length} projects, {totalStages} stages, zero accounts.
+        </p>
+        <p class="f-note">
+          Progress and stage notes live in your browser's local storage. Your code stays on your machine.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Start</h4>
+        <a href="/catalog">Full catalog</a>
+        <a href="/paths">Learning paths</a>
+        <a href="/concepts">Concept index</a>
+        <a href="/labs">Interactive labs</a>
+        <a href="/setup">IDE &amp; Python setup</a>
+        <a href="/progress">My local progress</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Popular tracks</h4>
+        {courses.slice(0, 5).map((c) => (
+          <a href={`/courses/${c.slug}`}>{c.short_name}</a>
+        ))}
+      </div>
+
+      <div class="footer-col">
+        <h4>How tests work</h4>
+        <p class="f-small">
+          Every starter ZIP includes a standalone <code>tester.py</code> and pytest suite built
+          on Python's standard library. Run tests offline in seconds.
+        </p>
+        <a href="/setup#tester" class="f-link">Read tester guide</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>CraftPy — independent Python systems workbook. Unaffiliated with any third-party brands; product names belong to their respective owners.</span>
+      <span>MIT License · Runs 100% client-side</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--canvas);
+    border-top: 1px solid var(--hairline);
+    padding: 64px 0 36px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1.3fr;
+    gap: 40px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .f-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .f-copy {
+    max-width: 340px;
+    line-height: 1.6;
+    color: #3a423e;
+  }
+  .f-note {
+    margin-top: 10px;
+    max-width: 340px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .footer-col h4 {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .footer-col a {
+    color: var(--muted);
+    transition: color 0.14s ease;
+  }
+  .footer-col a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .f-small {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .f-small code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .f-link {
+    font-weight: 600;
+    color: var(--ink) !important;
+  }
+  .footer-bottom {
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+  }
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

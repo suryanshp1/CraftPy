@@ -1,0 +1,2 @@
+# Tools used to run the stage tests locally.
+pytest>=8.0

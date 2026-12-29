@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getAllConcepts, getAllCourses } from '../../lib/catalog';
+
+const concepts = getAllConcepts();
+const totalStages = getAllCourses().reduce((sum, c) => sum + c.stages.length, 0);
+---
+
+<Base title="Concept Index — CraftPy">
+  <section class="band band-mint band-compact">
+    <div class="container">
+      <h1>Concept index</h1>
+      <p class="lead concept-lead">
+        {concepts.length} systems concepts woven across all {totalStages} stages. Pick a topic to see every
+        project and stage where you build it from scratch.
+      </p>
+      <div class="concept-search-bar">
+        <label for="concept-filter" class="sr-only">Filter concepts</label>
+        <input id="concept-filter" type="search" placeholder="Filter concepts (e.g. TCP, AST, B-tree, hashing, RESP, sockets)..." autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-white band-compact">
+    <div class="container">
+      <div class="concept-grid" id="concept-grid">
+        {concepts.map((c) => (
+          <a
+            href={`/concepts/${c.slug}`}
+            class="concept-card"
+            data-search={`${c.label} ${c.courses.join(' ')}`.toLowerCase()}
+          >
+            <div class="cc-top">
+              <span class="cc-label">{c.label}</span>
+              <span class="chip chip-mint">{c.count}</span>
+            </div>
+            <div class="cc-courses">{c.courses.length} {c.courses.length === 1 ? 'project' : 'projects'}: {c.courses.slice(0, 3).join(', ')}{c.courses.length > 3 ? '…' : ''}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const input = document.getElementById('concept-filter');
+    const cards = Array.from(document.querySelectorAll('.concept-card'));
+    if (input) {
+      input.addEventListener('input', () => {
+        const q = (input.value || '').trim().toLowerCase();
+        cards.forEach((card) => {
+          card.style.display = !q || (card.dataset.search || '').includes(q) ? '' : 'none';
+        });
+      });
+    }
+  </script>
+</Base>
+
+<style>
+  .concept-lead { margin-top: 12px; max-width: 680px; }
+  .concept-search-bar {
+    margin-top: 22px;
+    max-width: 560px;
+    background: var(--canvas);
+    border: 1px solid var(--ink);
+    border-radius: var(--r-full);
+    padding: 6px 18px;
+  }
+  .concept-search-bar input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 15px;
+    padding: 8px 0;
+    color: var(--ink);
+  }
+  .concept-search-bar input:focus { outline: none; }
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .concept-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .concept-card:hover { border-color: var(--ink); background: var(--canvas-mint); }
+  .cc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .cc-label { font-weight: 700; font-size: 15.5px; color: var(--ink); }
+  .cc-courses { font-size: 13px; color: var(--muted); }
+  @media (max-width: 960px) { .concept-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .concept-grid { grid-template-columns: 1fr; } }
+</style>

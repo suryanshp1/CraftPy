@@ -1,0 +1,50 @@
+slug: dns-server
+title: Build your own DNS server
+short_name: DNS Server
+tagline: Speak raw binary RFC 1035 over UDP to build a working DNS server and forwarding resolver.
+difficulty: medium
+status: live
+category: networking
+estimated_hours: 7
+order: 4
+description: |
+  Every time you type a domain name into a browser, curl or ssh, a DNS server translates it into
+  an IP address in milliseconds over a single UDP packet. In this project you start from an empty
+  Python file and build an RFC 1035-compliant DNS server from scratch — packing bits into the
+  12-byte header, encoding domain labels, decompressing `0xC0` pointers, and forwarding
+  multi-question packets to an upstream resolver.
+
+  You will not use `dnspython` or any third-party DNS library. Using only Python's standard
+  library (`socket`, `struct`, `argparse`), you will construct and parse every single byte on
+  the wire yourself.
+skills:
+  - Creating a UDP server socket with `socket.SOCK_DGRAM`
+  - Packing and unpacking big-endian binary headers with `struct`
+  - Bitwise manipulation of DNS header flags (`QR`, `OPCODE`, `RD`, `RCODE`)
+  - Encoding and decoding length-prefixed DNS domain labels
+  - Following DNS name compression pointers (`0xC0 | offset`) safely
+  - Splitting multi-question queries and merging responses from an upstream resolver
+prerequisites:
+  - Python basics — functions, bytes vs str, loops, bit shifts and masks
+  - Basic understanding of IP addresses and ports
+  - Comfortable running commands in a terminal
+program: |
+  Your program runs as `python -m app.main` and listens on UDP **`127.0.0.1:2053`**. Stage 8
+  passes `--resolver <ip:port>` so your server forwards queries to an upstream DNS resolver.
+real_world: |
+  Production resolvers like CoreDNS, Unbound, dnsmasq and BIND run the exact same wire format
+  you build here. On top of it they add recursive root-to-authoritative lookups, TTL-based
+  caching, TCP fallback when replies exceed 512 bytes (EDNS0), DNSSEC signature verification,
+  and protections against amplification and cache-poisoning attacks. Once you have written a
+  header packer and pointer decompressor yourself, reading a `dig` output or a Wireshark DNS
+  capture feels effortless.
+extensions: []
+resources:
+  - title: RFC 1035 — Domain Names - Implementation and Specification
+    url: https://www.rfc-editor.org/rfc/rfc1035
+  - title: Python docs — struct (interpret bytes as packed binary data)
+    url: https://docs.python.org/3/library/struct.html
+  - title: Python docs — socket (UDP datagrams with SOCK_DGRAM)
+    url: https://docs.python.org/3/library/socket.html
+  - title: Julia Evans — How DNS works (Mess with DNS)
+    url: https://messwithdns.net/

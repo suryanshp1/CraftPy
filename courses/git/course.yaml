@@ -1,0 +1,52 @@
+slug: git
+title: Build your own Git
+short_name: Git
+tagline: Build Git's object store, commits, and packfile cloning from scratch with Python's standard library.
+difficulty: medium
+status: live
+category: systems
+estimated_hours: 8
+order: 2
+description: |
+  Git looks like magic until you peek inside `.git/`. Underneath branches, rebases, and pull
+  requests is a remarkably small content-addressable database: three object types (blobs, trees,
+  and commits), SHA-1 hashes, and zlib compression.
+
+  In this project you start from an empty Python file and implement Git's plumbing commands
+  yourself — initializing repositories, reading and writing blobs and trees, creating commits,
+  and cloning a repository over the real Git Smart HTTP v1 protocol and packfile format.
+
+  You will not shell out to the `git` CLI or use any third-party libraries. Everything is built
+  with Python's standard library (`hashlib`, `zlib`, `urllib`, `struct`, `os`) so it runs
+  completely offline on macOS, Linux, and Windows.
+skills:
+  - Content-addressable storage with SHA-1 and zlib
+  - Binary serialization for Git tree objects
+  - Building recursive filesystem snapshots (`write-tree`)
+  - Modeling commit graphs with parent pointers
+  - Implementing Git Smart HTTP v1 and pkt-line framing
+  - Parsing binary Git packfiles and delta encoding
+prerequisites:
+  - Python basics — functions, `bytes` vs `str`, recursion, file I/O
+  - Comfortable running commands in a terminal
+  - Basic familiarity with using `git` (init, commit, clone)
+program: |
+  Your program runs as `python -m app.main <command> ...` and supports:
+  `init`, `cat-file -p <sha>`, `hash-object -w <file>`, `ls-tree --name-only <sha>`,
+  `write-tree`, `commit-tree <tree_sha> -p <parent_sha> -m <msg>`, and `clone <url> <dir>`.
+real_world: |
+  Real Git, libgit2, JGit, and Dulwich are built on this exact object model and wire protocol.
+  Modern Git adds indexes (`.git/index`), packfile indexes (`.idx`), delta compression heuristics,
+  protocol v2, and SHA-256 support — all layered on top of the primitives you build here.
+extensions: []
+resources:
+  - title: Pro Git — Git Objects (Internals)
+    url: https://git-scm.com/book/en/v2/Git-Internals-Git-Objects
+  - title: Git docs — Packfile format
+    url: https://git-scm.com/docs/pack-format
+  - title: Git docs — HTTP transfer protocols
+    url: https://git-scm.com/docs/http-protocol
+  - title: Python docs — zlib
+    url: https://docs.python.org/3/library/zlib.html
+  - title: Python docs — hashlib
+    url: https://docs.python.org/3/library/hashlib.html
